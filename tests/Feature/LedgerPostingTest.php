@@ -7,7 +7,6 @@ use App\Models\CreditNote;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\JournalEntry;
-use App\Models\JournalEntryLine;
 use App\Models\LedgerAccount;
 use App\Models\Payment;
 use App\Models\User;
@@ -149,6 +148,8 @@ class LedgerPostingTest extends TestCase
         $entries = JournalEntry::where('source_type', 'invoice')
             ->where('source_id', $invoice->id)
             ->get();
+
+        $this->assertNotEmpty($entries, 'Sending the invoice should post a journal entry.');
 
         foreach ($entries as $entry) {
             $this->assertTrue(
