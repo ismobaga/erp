@@ -2,6 +2,7 @@
 
 namespace Crommix\POS;
 
+use App\Services\LedgerPostingService;
 use Crommix\Core\Contracts\ModuleContract;
 use Crommix\Inventory\Services\InventoryService;
 use Crommix\POS\Services\PosService;
@@ -33,7 +34,10 @@ class POSServiceProvider extends ServiceProvider implements ModuleContract
         }
 
         $this->app->bind(PosService::class, function ($app): PosService {
-            return new PosService($app->make(InventoryService::class));
+            return new PosService(
+                $app->make(InventoryService::class),
+                $app->make(LedgerPostingService::class),
+            );
         });
     }
 

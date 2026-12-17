@@ -1,4 +1,4 @@
-@extends('blog::layouts.lumina')
+@extends('crommix-blog::layouts.lumina')
 
 @section('title', 'Create Page')
 

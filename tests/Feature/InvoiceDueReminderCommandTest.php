@@ -169,6 +169,11 @@ class InvoiceDueReminderCommandTest extends TestCase
             'updated_by' => $this->user->id,
         ]);
 
+        // Records of another company can't be created while this one is the
+        // current company (Invoice guards against cross-company relations).
+        $activeCompany = app('currentCompany');
+        app()->forgetInstance('currentCompany');
+
         $inactiveCompany = Company::create([
             'name' => 'Inactive Company',
             'currency' => 'FCFA',
@@ -193,8 +198,6 @@ class InvoiceDueReminderCommandTest extends TestCase
             'created_by' => $this->user->id,
             'updated_by' => $this->user->id,
         ]);
-
-        app()->forgetInstance('currentCompany');
 
         $this->artisan('invoices:send-due-reminders')
             ->expectsOutputToContain('1 reminder(s) queued')

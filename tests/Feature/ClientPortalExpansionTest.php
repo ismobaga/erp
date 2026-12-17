@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\ClientPortalController;
 use App\Models\ActivityLog;
 use App\Models\Attachment;
 use App\Models\Client;
@@ -17,6 +18,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class ClientPortalExpansionTest extends TestCase
@@ -618,12 +620,15 @@ class ClientPortalExpansionTest extends TestCase
 
     public function test_portal_returns_404_when_client_has_no_company_id(): void
     {
-        // Force company_id to null, bypassing the FK constraint (e.g. migration gap).
-        DB::table('clients')
-            ->where('id', $this->client->id)
-            ->update(['company_id' => null]);
+        // clients.company_id is NOT NULL in the schema, so the row can't be
+        // broken in the database; check the controller's guard directly.
+        $client = $this->client->replicate();
+        $client->company_id = null;
 
-        $this->get(route('portal.index', ['token' => $this->token]))
-            ->assertNotFound();
+        $method = new \ReflectionMethod(ClientPortalController::class, 'resolveCompany');
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $method->invoke(app(ClientPortalController::class), $client);
     }
 }

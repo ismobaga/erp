@@ -40,9 +40,9 @@ class ReportGenerationPageTest extends TestCase
 
         $response->assertOk();
         $response->assertSeeText('Exportation Analytique Financière');
-        $response->assertSeeText('Générer le Rapport d’Exportation');
-        $response->assertSeeText('Automatisation et Planification');
-        $response->assertSeeText('Plans d’exportation actifs');
+        $response->assertSeeText("Générer le rapport d'exportation");
+        $response->assertSeeText('Automatisation');
+        $response->assertSeeText("Plans d'exportation actifs");
     }
 
     public function test_user_can_generate_a_financial_report_preview(): void

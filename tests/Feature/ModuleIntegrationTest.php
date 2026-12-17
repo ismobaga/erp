@@ -12,6 +12,7 @@ use Crommix\Procurement\Models\Supplier;
 use Crommix\Procurement\Services\ProcurementService;
 use Database\Seeders\LedgerAccountsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
@@ -34,6 +35,10 @@ class ModuleIntegrationTest extends TestCase
         putenv('CROMMIX_PROCUREMENT_ENABLED=true');
         putenv('CROMMIX_POS_ENABLED=true');
 
+        // An earlier test may already have migrated the in-memory database
+        // without the module tables; migrate again with the modules on.
+        RefreshDatabaseState::$migrated = false;
+
         parent::setUp();
 
         $this->seed(LedgerAccountsSeeder::class);
@@ -47,6 +52,8 @@ class ModuleIntegrationTest extends TestCase
         putenv('CROMMIX_INVENTORY_ENABLED');
         putenv('CROMMIX_PROCUREMENT_ENABLED');
         putenv('CROMMIX_POS_ENABLED');
+
+        RefreshDatabaseState::$migrated = false;
     }
 
     public function test_pos_sale_deducts_stock_and_posts_balanced_ledger_entry(): void
