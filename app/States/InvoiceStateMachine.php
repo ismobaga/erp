@@ -70,10 +70,10 @@ final class InvoiceStateMachine
      * to 'overdue' without first being 'sent'), the method keeps the current
      * status instead of making an illegal jump.
      *
-     * @param  string       $currentStatus  The invoice's present status.
-     * @param  float        $total          The invoice total (>0).
-     * @param  float        $paidTotal      Aggregate of all payments.
-     * @param  bool         $isOverdue      Whether the due date + grace has passed.
+     * @param  string  $currentStatus  The invoice's present status.
+     * @param  float  $total  The invoice total (>0).
+     * @param  float  $paidTotal  Aggregate of all payments.
+     * @param  bool  $isOverdue  Whether the due date + grace has passed.
      */
     public static function computeNext(
         string $currentStatus,

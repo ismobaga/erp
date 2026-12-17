@@ -74,7 +74,7 @@ class EditCompanySetting extends EditRecord
                     try {
                         $response = $gowa->listDevices();
                         $devices = collect((array) data_get($response, 'results', []))
-                            ->map(fn(array $item): string => (string) ($item['id'] ?? $item['device_id'] ?? ''))
+                            ->map(fn (array $item): string => (string) ($item['id'] ?? $item['device_id'] ?? ''))
                             ->filter()
                             ->values();
 
@@ -117,7 +117,7 @@ class EditCompanySetting extends EditRecord
 
                         Notification::make()
                             ->title('Appareil ajouté')
-                            ->body(filled($newDeviceId) ? 'Device ID défini: ' . $newDeviceId : 'Appareil ajouté avec succès.')
+                            ->body(filled($newDeviceId) ? 'Device ID défini: '.$newDeviceId : 'Appareil ajouté avec succès.')
                             ->success()
                             ->send();
                     } catch (\Throwable $e) {
@@ -239,7 +239,7 @@ class EditCompanySetting extends EditRecord
                 ->form([
                     TextInput::make('device_id')
                         ->label('Device ID à supprimer')
-                        ->default(fn(): ?string => $this->getRecord()?->whatsapp_device_id)
+                        ->default(fn (): ?string => $this->getRecord()?->whatsapp_device_id)
                         ->required(),
                     Placeholder::make('warning')
                         ->label('Attention')

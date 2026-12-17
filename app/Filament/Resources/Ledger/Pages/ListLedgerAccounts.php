@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Ledger\Pages;
 
 use App\Filament\Resources\Ledger\LedgerAccountResource;
-use Illuminate\Database\Eloquent\Builder;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListLedgerAccounts extends ListRecords
 {
@@ -14,15 +14,15 @@ class ListLedgerAccounts extends ListRecords
     {
         return parent::getTableQuery()
             ->withSum([
-                'journalLines as debit_sum' => fn(Builder $q) => $q->whereHas(
+                'journalLines as debit_sum' => fn (Builder $q) => $q->whereHas(
                     'entry',
-                    fn(Builder $e) => $e->where('status', 'posted')
+                    fn (Builder $e) => $e->where('status', 'posted')
                 ),
             ], 'debit')
             ->withSum([
-                'journalLines as credit_sum' => fn(Builder $q) => $q->whereHas(
+                'journalLines as credit_sum' => fn (Builder $q) => $q->whereHas(
                     'entry',
-                    fn(Builder $e) => $e->where('status', 'posted')
+                    fn (Builder $e) => $e->where('status', 'posted')
                 ),
             ], 'credit');
     }

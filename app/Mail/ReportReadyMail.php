@@ -19,6 +19,7 @@ class ReportReadyMail extends Mailable
     }
 
     public string $companyName;
+
     public string $companyEmail;
 
     public function __construct(

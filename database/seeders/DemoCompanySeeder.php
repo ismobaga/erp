@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\CurrentCompanyTeamResolver;
 use Carbon\Carbon;
 use Database\Factories\ClientFactory;
 use Database\Factories\ExpenseFactory;
@@ -20,18 +21,19 @@ use Database\Factories\ServiceFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\PermissionRegistrar;
 
 class DemoCompanySeeder extends Seeder
 {
     public function run(): void
     {
-        if (!config('demo.enabled')) {
+        if (! config('demo.enabled')) {
             return;
         }
 
         $allowedEnvironments = config('demo.allowed_environments', ['local', 'development', 'staging', 'testing']);
 
-        if (!app()->environment($allowedEnvironments)) {
+        if (! app()->environment($allowedEnvironments)) {
             return;
         }
 
@@ -148,12 +150,12 @@ class DemoCompanySeeder extends Seeder
 
             if ($definition['role'] === 'Super Admin') {
                 // Super Admin is a global (company_id = NULL) assignment.
-                app(\Spatie\Permission\PermissionRegistrar::class)->setPermissionsTeamId(null);
+                app(PermissionRegistrar::class)->setPermissionsTeamId(null);
 
                 try {
                     $user->syncRoles([$definition['role']]);
                 } finally {
-                    \App\Support\CurrentCompanyTeamResolver::clearOverride();
+                    CurrentCompanyTeamResolver::clearOverride();
                     $user->unsetRelation('roles');
                 }
             } else {
@@ -187,7 +189,7 @@ class DemoCompanySeeder extends Seeder
                 [
                     'type' => 'company',
                     'contact_name' => $client['contact_name'],
-                    'email' => strtolower(str_replace(' ', '', $client['company_name'])) . '@example.test',
+                    'email' => strtolower(str_replace(' ', '', $client['company_name'])).'@example.test',
                     'phone' => fake()->e164PhoneNumber(),
                     'city' => 'Bamako',
                     'country' => 'Mali',
@@ -222,7 +224,7 @@ class DemoCompanySeeder extends Seeder
                 [
                     'name' => $service['name'],
                     'category' => $service['category'],
-                    'description' => $service['name'] . ' service package',
+                    'description' => $service['name'].' service package',
                     'default_price' => $service['default_price'],
                     'is_active' => true,
                 ],
@@ -284,7 +286,6 @@ class DemoCompanySeeder extends Seeder
             if ($profile === 'sent') {
                 $dueDate = fake()->dateTimeBetween('+1 day', '+45 days');
             }
-
 
             $invoiceNumber = InvoiceResource::generateInvoiceNumber(
                 new Carbon($issueDate),

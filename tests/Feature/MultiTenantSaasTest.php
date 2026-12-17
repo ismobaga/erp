@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use Crommix\SaaS\Models\FeatureFlag;
-use Crommix\SaaS\Models\TenantBillingEvent;
 use Crommix\SaaS\Models\TenantOnboarding;
 use Crommix\SaaS\Models\TenantPlan;
 use Crommix\SaaS\Models\TenantSubscription;
@@ -30,12 +28,12 @@ class MultiTenantSaasTest extends TestCase
     public function test_tenant_plan_can_be_created_with_features_and_limits(): void
     {
         $plan = TenantPlan::create([
-            'name'          => 'Starter',
-            'slug'          => 'starter',
+            'name' => 'Starter',
+            'slug' => 'starter',
             'price_monthly' => 9900,
-            'features'      => ['invoicing', 'crm'],
-            'limits'        => ['users' => 3, 'clients' => 50],
-            'trial_days'    => 14,
+            'features' => ['invoicing', 'crm'],
+            'limits' => ['users' => 3, 'clients' => 50],
+            'trial_days' => 14,
         ]);
 
         $this->assertTrue($plan->hasFeature('invoicing'));
@@ -50,7 +48,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_subscribe_creates_subscription_and_billing_event(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['features' => ['invoicing'], 'limits' => ['users' => 5]]);
+        $plan = $this->makePlan(['features' => ['invoicing'], 'limits' => ['users' => 5]]);
 
         $sub = $this->saas->subscribe($company, $plan, status: 'active');
 
@@ -70,7 +68,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_start_trial_creates_trialing_subscription(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['trial_days' => 14]);
+        $plan = $this->makePlan(['trial_days' => 14]);
 
         $sub = $this->saas->startTrial($company, $plan);
 
@@ -83,7 +81,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_cancel_marks_subscription_cancelled(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan();
+        $plan = $this->makePlan();
         $this->saas->subscribe($company, $plan);
 
         $this->saas->cancel($company);
@@ -95,8 +93,8 @@ class MultiTenantSaasTest extends TestCase
     public function test_subscribe_cancels_previous_subscription(): void
     {
         $company = $this->setUpCompany();
-        $plan1   = $this->makePlan(['slug' => 'basic']);
-        $plan2   = $this->makePlan(['slug' => 'pro']);
+        $plan1 = $this->makePlan(['slug' => 'basic']);
+        $plan2 = $this->makePlan(['slug' => 'pro']);
 
         $this->saas->subscribe($company, $plan1);
         $this->saas->subscribe($company, $plan2);
@@ -114,7 +112,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_has_feature_returns_true_when_included_in_plan(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['features' => ['crm', 'invoicing']]);
+        $plan = $this->makePlan(['features' => ['crm', 'invoicing']]);
         $this->saas->subscribe($company, $plan);
 
         $this->assertTrue($this->saas->hasFeature('crm', $company));
@@ -124,7 +122,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_set_feature_flag_overrides_plan(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['features' => ['invoicing']]);
+        $plan = $this->makePlan(['features' => ['invoicing']]);
         $this->saas->subscribe($company, $plan);
 
         // Feature not in plan – enable via override.
@@ -139,7 +137,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_remove_feature_flag_falls_back_to_plan(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['features' => ['invoicing']]);
+        $plan = $this->makePlan(['features' => ['invoicing']]);
         $this->saas->subscribe($company, $plan);
 
         $this->saas->setFeatureFlag($company, 'invoicing', false);
@@ -161,7 +159,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_sync_quotas_from_plan_creates_quota_rows(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['limits' => ['users' => 5, 'clients' => 100]]);
+        $plan = $this->makePlan(['limits' => ['users' => 5, 'clients' => 100]]);
         $this->saas->subscribe($company, $plan);
 
         $quota = $this->saas->quota('users', $company);
@@ -174,7 +172,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_increment_usage_increases_used_counter(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['limits' => ['users' => 5]]);
+        $plan = $this->makePlan(['limits' => ['users' => 5]]);
         $this->saas->subscribe($company, $plan);
 
         $this->saas->incrementUsage('users', $company, 3);
@@ -187,7 +185,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_quota_is_exceeded_when_used_reaches_limit(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['limits' => ['users' => 2]]);
+        $plan = $this->makePlan(['limits' => ['users' => 2]]);
         $this->saas->subscribe($company, $plan);
 
         $this->saas->incrementUsage('users', $company, 2);
@@ -202,9 +200,9 @@ class MultiTenantSaasTest extends TestCase
         $company = $this->setUpCompany();
         UsageQuota::create([
             'company_id' => $company->id,
-            'metric'     => 'storage_mb',
-            'used'       => 99999,
-            'limit'      => null,
+            'metric' => 'storage_mb',
+            'used' => 99999,
+            'limit' => null,
         ]);
 
         $quota = $this->saas->quota('storage_mb', $company);
@@ -224,7 +222,7 @@ class MultiTenantSaasTest extends TestCase
 
     public function test_onboarding_record_is_created_on_first_access(): void
     {
-        $company    = $this->setUpCompany();
+        $company = $this->setUpCompany();
         $onboarding = $this->saas->onboarding($company);
 
         $this->assertInstanceOf(TenantOnboarding::class, $onboarding);
@@ -236,10 +234,10 @@ class MultiTenantSaasTest extends TestCase
     {
         config()->set('saas.onboarding_steps', [
             'company_profile' => 'Complete company profile',
-            'first_client'    => 'Add first client',
+            'first_client' => 'Add first client',
         ]);
 
-        $company    = $this->setUpCompany();
+        $company = $this->setUpCompany();
         $onboarding = $this->saas->onboarding($company);
 
         $this->saas->completeOnboardingStep($company, 'company_profile');
@@ -261,11 +259,11 @@ class MultiTenantSaasTest extends TestCase
     {
         config()->set('saas.onboarding_steps', [
             'company_profile' => 'Complete company profile',
-            'first_client'    => 'Add first client',
-            'first_invoice'   => 'Create first invoice',
+            'first_client' => 'Add first client',
+            'first_invoice' => 'Create first invoice',
         ]);
 
-        $company    = $this->setUpCompany();
+        $company = $this->setUpCompany();
         $this->saas->completeOnboardingStep($company, 'first_client');
 
         $pending = $this->saas->onboarding($company)->pendingSteps();
@@ -282,7 +280,7 @@ class MultiTenantSaasTest extends TestCase
         config()->set('saas.module_feature_map', ['crm' => 'crm', 'hr' => 'hr']);
 
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['features' => ['crm']]);
+        $plan = $this->makePlan(['features' => ['crm']]);
         $this->saas->subscribe($company, $plan);
 
         $this->assertTrue($this->saas->isModuleLicensed('crm', $company));
@@ -303,17 +301,17 @@ class MultiTenantSaasTest extends TestCase
     public function test_company_white_label_fields_are_persisted(): void
     {
         $company = Company::create([
-            'name'                  => 'White Label Corp',
-            'currency'              => 'USD',
-            'is_active'             => true,
-            'custom_domain'         => 'app.whitelabel.com',
-            'brand_primary_color'   => '#FF5733',
-            'white_label_app_name'  => 'My ERP',
+            'name' => 'White Label Corp',
+            'currency' => 'USD',
+            'is_active' => true,
+            'custom_domain' => 'app.whitelabel.com',
+            'brand_primary_color' => '#FF5733',
+            'white_label_app_name' => 'My ERP',
         ]);
 
         $this->assertDatabaseHas('companies', [
-            'custom_domain'        => 'app.whitelabel.com',
-            'brand_primary_color'  => '#FF5733',
+            'custom_domain' => 'app.whitelabel.com',
+            'brand_primary_color' => '#FF5733',
             'white_label_app_name' => 'My ERP',
         ]);
     }
@@ -323,7 +321,7 @@ class MultiTenantSaasTest extends TestCase
     public function test_company_implements_has_subscription_contract(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan(['features' => ['invoicing']]);
+        $plan = $this->makePlan(['features' => ['invoicing']]);
         $this->saas->subscribe($company, $plan);
 
         $company->refresh();
@@ -339,15 +337,15 @@ class MultiTenantSaasTest extends TestCase
     public function test_billing_event_is_recorded(): void
     {
         $company = $this->setUpCompany();
-        $plan    = $this->makePlan();
+        $plan = $this->makePlan();
 
         $this->saas->recordBillingEvent($company, $plan, 'invoice_paid', 9900.0);
 
         $this->assertDatabaseHas('tenant_billing_events', [
             'company_id' => $company->id,
             'event_type' => 'invoice_paid',
-            'amount'     => '9900.00',
-            'status'     => 'completed',
+            'amount' => '9900.00',
+            'status' => 'completed',
         ]);
     }
 
@@ -359,11 +357,11 @@ class MultiTenantSaasTest extends TestCase
         $seq++;
 
         return TenantPlan::create(array_merge([
-            'name'       => "Plan {$seq}",
-            'slug'       => "plan-{$seq}",
+            'name' => "Plan {$seq}",
+            'slug' => "plan-{$seq}",
             'trial_days' => 0,
-            'features'   => [],
-            'limits'     => [],
+            'features' => [],
+            'limits' => [],
         ], $overrides));
     }
 }

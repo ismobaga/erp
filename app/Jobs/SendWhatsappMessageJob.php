@@ -2,8 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Models\Company;
 use App\Models\Client;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Quote;
 use App\Models\WhatsappMessageLog;
@@ -22,8 +22,7 @@ class SendWhatsappMessageJob implements ShouldQueue
 
     public function __construct(
         public readonly WhatsappMessageLog $log,
-    ) {
-    }
+    ) {}
 
     public function handle(GowaClient $gowa): void
     {
@@ -84,7 +83,7 @@ class SendWhatsappMessageJob implements ShouldQueue
 
     private function resolveCompanyIdFromLog(): ?int
     {
-        if (!$this->log->sendable_type || !$this->log->sendable_id) {
+        if (! $this->log->sendable_type || ! $this->log->sendable_id) {
             return null;
         }
 

@@ -18,11 +18,17 @@ class InvoiceReminderMail extends Mailable
     }
 
     public string $companyName;
+
     public string $companyEmail;
+
     public string $invoiceNumber;
+
     public string $formattedAmount;
+
     public string $formattedDueDate;
+
     public string $clientName;
+
     public ?string $invoiceNotes;
 
     public function __construct(public readonly Invoice $invoice, public readonly Company $company)
@@ -32,7 +38,7 @@ class InvoiceReminderMail extends Mailable
         $this->companyName = $company->name ?? config('app.name', 'ERP');
         $this->companyEmail = $company->email ?? config('mail.from.address', 'noreply@erp.local');
         $this->invoiceNumber = $invoice->invoice_number;
-        $this->formattedAmount = 'FCFA ' . number_format((float) $invoice->balance_due, 0, '.', ' ');
+        $this->formattedAmount = 'FCFA '.number_format((float) $invoice->balance_due, 0, '.', ' ');
         $this->formattedDueDate = $invoice->due_date?->format('d/m/Y') ?? '—';
         $this->invoiceNotes = $invoice->notes ?: null;
 

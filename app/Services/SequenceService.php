@@ -19,17 +19,17 @@ class SequenceService
      * combination.  A `SELECT … FOR UPDATE` inside a transaction ensures
      * that two concurrent requests cannot receive the same value.
      *
-     * @param  string  $key       Sequence identifier, e.g. 'invoice', 'quote', 'journal_entry'.
-     * @param  string  $period    Scoping period, e.g. '2026', '2026-04', or 'all' for non-resetting sequences.
-     * @param  int|null $companyId Company to scope the sequence to. Defaults to the current company.
+     * @param  string  $key  Sequence identifier, e.g. 'invoice', 'quote', 'journal_entry'.
+     * @param  string  $period  Scoping period, e.g. '2026', '2026-04', or 'all' for non-resetting sequences.
+     * @param  int|null  $companyId  Company to scope the sequence to. Defaults to the current company.
      */
     public function next(string $key, string $period, ?int $companyId = null): int
     {
         $resolvedCompanyId = $companyId ?? (app()->bound('currentCompany') ? app('currentCompany')->id : null);
         if ($resolvedCompanyId === null) {
             throw new \RuntimeException(
-                "SequenceService::next() requires a company ID. Bind 'currentCompany' before calling this method, " .
-                "or pass \$companyId explicitly (required in queue workers and Artisan commands)."
+                "SequenceService::next() requires a company ID. Bind 'currentCompany' before calling this method, ".
+                'or pass $companyId explicitly (required in queue workers and Artisan commands).'
             );
         }
 

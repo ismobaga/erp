@@ -7,8 +7,8 @@ use App\Filament\Resources\Payments\PaymentResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 
 class EditPayment extends EditRecord
 {
@@ -26,7 +26,7 @@ class EditPayment extends EditRecord
                 ->label('Reçu PDF')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
-                ->url(fn(): string => route('payments.pdf', ['payment' => $this->getRecord(), 'download' => 1])),
+                ->url(fn (): string => route('payments.pdf', ['payment' => $this->getRecord(), 'download' => 1])),
             DeleteAction::make(),
         ];
     }

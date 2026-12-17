@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Expense;
 use App\Models\Project;

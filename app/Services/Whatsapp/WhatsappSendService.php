@@ -16,13 +16,14 @@ use RuntimeException;
 class WhatsappSendService
 {
     use ResolvesLogoDataUri;
+
     public function sendInvoice(Invoice $invoice): WhatsappMessageLog
     {
         $company = $this->resolveCompanyForInvoice($invoice);
         $client = $invoice->client;
 
         if ($client === null) {
-            throw new RuntimeException('Invoice #' . $invoice->invoice_number . ' has no associated client.');
+            throw new RuntimeException('Invoice #'.$invoice->invoice_number.' has no associated client.');
         }
 
         $phone = PhoneFormatter::toWhatsappJid((string) $client->phone);
@@ -31,7 +32,7 @@ class WhatsappSendService
         $template = (string) config('whatsapp_templates.invoice', 'Bonjour {client}, veuillez trouver ci-joint votre facture {number}.');
         $caption = str_replace(
             ['{client}', '{number}', '{amount}'],
-            [$clientName, (string) $invoice->invoice_number, number_format((float) $invoice->total, 2, ',', ' ') . ' FCFA'],
+            [$clientName, (string) $invoice->invoice_number, number_format((float) $invoice->total, 2, ',', ' ').' FCFA'],
             $template
         );
 
@@ -81,7 +82,7 @@ class WhatsappSendService
         $client = $quote->client;
 
         if ($client === null) {
-            throw new RuntimeException('Quote #' . $quote->quote_number . ' has no associated client.');
+            throw new RuntimeException('Quote #'.$quote->quote_number.' has no associated client.');
         }
 
         $phone = PhoneFormatter::toWhatsappJid((string) $client->phone);
@@ -140,7 +141,7 @@ class WhatsappSendService
         $client = $invoice->client;
 
         if ($client === null) {
-            throw new RuntimeException('Invoice #' . $invoice->invoice_number . ' has no associated client.');
+            throw new RuntimeException('Invoice #'.$invoice->invoice_number.' has no associated client.');
         }
 
         $phone = PhoneFormatter::toWhatsappJid((string) $client->phone);
@@ -262,7 +263,7 @@ class WhatsappSendService
         $pdf = $pdfBuilder->make('invoices.pdf', $viewData);
 
         $safeNumber = preg_replace('/[^A-Za-z0-9\-]/', '_', (string) $invoice->invoice_number);
-        $filename = 'whatsapp/' . $safeNumber . '_' . now()->timestamp . '.pdf';
+        $filename = 'whatsapp/'.$safeNumber.'_'.now()->timestamp.'.pdf';
         Storage::put($filename, $pdf->output());
 
         return $filename;
@@ -298,7 +299,7 @@ class WhatsappSendService
         $pdf = $pdfBuilder->make($viewName, $viewData);
 
         $safeNumber = preg_replace('/[^A-Za-z0-9\-]/', '_', (string) $quote->quote_number);
-        $filename = 'whatsapp/' . $safeNumber . '_' . now()->timestamp . '.pdf';
+        $filename = 'whatsapp/'.$safeNumber.'_'.now()->timestamp.'.pdf';
         Storage::put($filename, $pdf->output());
 
         return $filename;

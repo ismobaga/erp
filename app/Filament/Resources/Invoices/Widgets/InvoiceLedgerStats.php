@@ -21,7 +21,7 @@ class InvoiceLedgerStats extends StatsOverviewWidget
     protected function getStats(): array
     {
         try {
-            if (!Schema::hasTable('invoices') || !Schema::hasTable('quotes')) {
+            if (! Schema::hasTable('invoices') || ! Schema::hasTable('quotes')) {
                 return $this->placeholderStats();
             }
 
@@ -38,11 +38,11 @@ class InvoiceLedgerStats extends StatsOverviewWidget
                 Stat::make('Montants en retard', $this->money($overdueBalance))
                     ->description('Sommes demandant une action rapide')
                     ->color('danger')
-                    ->chart($this->sumTrend('invoices', 'issue_date', 'balance_due', fn($query) => $query->where('status', 'overdue'))),
+                    ->chart($this->sumTrend('invoices', 'issue_date', 'balance_due', fn ($query) => $query->where('status', 'overdue'))),
                 Stat::make('Factures en attente', number_format($pendingCount))
                     ->description('Charge active de recouvrement')
                     ->color('warning')
-                    ->chart($this->countTrend('invoices', 'issue_date', fn($query) => $query->whereIn('status', ['sent', 'overdue', 'partially_paid']))),
+                    ->chart($this->countTrend('invoices', 'issue_date', fn ($query) => $query->whereIn('status', ['sent', 'overdue', 'partially_paid']))),
                 Stat::make('Devis liés', number_format($linkedQuotes))
                     ->description('Documents commerciaux d’origine')
                     ->color('success')
@@ -55,12 +55,12 @@ class InvoiceLedgerStats extends StatsOverviewWidget
 
     protected function money(float $amount): string
     {
-        return 'FCFA ' . number_format($amount, 0, '.', ' ');
+        return 'FCFA '.number_format($amount, 0, '.', ' ');
     }
 
     protected function countTrend(string $table, string $dateColumn, ?callable $scope = null): array
     {
-        if (!Schema::hasTable($table)) {
+        if (! Schema::hasTable($table)) {
             return array_fill(0, 7, 0);
         }
 
@@ -81,7 +81,7 @@ class InvoiceLedgerStats extends StatsOverviewWidget
 
     protected function sumTrend(string $table, string $dateColumn, string $amountColumn, ?callable $scope = null): array
     {
-        if (!Schema::hasTable($table)) {
+        if (! Schema::hasTable($table)) {
             return array_fill(0, 7, 0);
         }
 

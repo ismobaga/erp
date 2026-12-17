@@ -18,13 +18,13 @@ trait ResolvesLogoDataUri
 
         $normalizedPath = ltrim($path, '/');
         $candidates = [
-            storage_path('app/' . $normalizedPath),
-            storage_path('app/public/' . Str::after($normalizedPath, 'public/')),
+            storage_path('app/'.$normalizedPath),
+            storage_path('app/public/'.Str::after($normalizedPath, 'public/')),
             public_path($normalizedPath),
         ];
 
         foreach ($candidates as $candidate) {
-            if (!is_file($candidate)) {
+            if (! is_file($candidate)) {
                 continue;
             }
 
@@ -35,7 +35,7 @@ trait ResolvesLogoDataUri
                 continue;
             }
 
-            return 'data:' . $mime . ';base64,' . base64_encode($content);
+            return 'data:'.$mime.';base64,'.base64_encode($content);
         }
 
         return null;

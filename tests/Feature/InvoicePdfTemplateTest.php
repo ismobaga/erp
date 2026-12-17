@@ -166,7 +166,7 @@ class InvoicePdfTemplateTest extends TestCase
         for ($i = 1; $i <= 7; $i++) {
             InvoiceItem::create([
                 'invoice_id' => $longInvoice->id,
-                'description' => 'Long line ' . $i,
+                'description' => 'Long line '.$i,
                 'quantity' => 1,
                 'unit_price' => 2000,
             ]);

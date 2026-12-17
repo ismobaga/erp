@@ -3,20 +3,20 @@
 namespace App\Filament\Resources\RelationManagers;
 
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -87,7 +87,7 @@ class NotesRelationManager extends RelationManager
                 TextColumn::make('body')
                     ->label('Contenu')
                     ->limit(160)
-                    ->tooltip(fn($record): ?string => filled($record->body) ? (string) $record->body : null)
+                    ->tooltip(fn ($record): ?string => filled($record->body) ? (string) $record->body : null)
                     ->wrap()
                     ->searchable(),
                 TextColumn::make('creator.name')
@@ -117,11 +117,11 @@ class NotesRelationManager extends RelationManager
                         return $query
                             ->when(
                                 filled($data['from'] ?? null),
-                                fn(Builder $query): Builder => $query->whereDate('noted_at', '>=', $data['from'])
+                                fn (Builder $query): Builder => $query->whereDate('noted_at', '>=', $data['from'])
                             )
                             ->when(
                                 filled($data['until'] ?? null),
-                                fn(Builder $query): Builder => $query->whereDate('noted_at', '<=', $data['until'])
+                                fn (Builder $query): Builder => $query->whereDate('noted_at', '<=', $data['until'])
                             );
                     }),
             ])

@@ -23,8 +23,6 @@ class SetSecurityHeaders
             "default-src 'self'; script-src 'self' 'nonce-{$nonce}' cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' data: https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         );
 
-
-
         // ── Prevent Clickjacking ───────────────────────────────────────
         $response->headers->set('X-Frame-Options', 'DENY');
 

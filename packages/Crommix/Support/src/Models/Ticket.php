@@ -35,7 +35,7 @@ class Ticket extends Model implements HasTenantScope
     {
         return [
             'resolved_at' => 'datetime',
-            'closed_at'   => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 

@@ -126,9 +126,9 @@ class SupplierResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListSuppliers::route('/'),
+            'index' => ListSuppliers::route('/'),
             'create' => CreateSupplier::route('/create'),
-            'edit'   => EditSupplier::route('/{record}/edit'),
+            'edit' => EditSupplier::route('/{record}/edit'),
         ];
     }
 }

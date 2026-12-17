@@ -44,15 +44,15 @@ class TicketResource extends Resource
                 ->maxLength(255),
             Select::make('category_id')
                 ->label('Category')
-                ->options(fn(): array => TicketCategory::active()->pluck('name', 'id')->all())
+                ->options(fn (): array => TicketCategory::active()->pluck('name', 'id')->all())
                 ->searchable()
                 ->preload(),
             Select::make('priority')
                 ->label('Priority')
                 ->options([
-                    'low'    => 'Low',
+                    'low' => 'Low',
                     'medium' => 'Medium',
-                    'high'   => 'High',
+                    'high' => 'High',
                     'urgent' => 'Urgent',
                 ])
                 ->native(false)
@@ -61,10 +61,10 @@ class TicketResource extends Resource
             Select::make('status')
                 ->label('Status')
                 ->options([
-                    'open'        => 'Open',
+                    'open' => 'Open',
                     'in_progress' => 'In Progress',
-                    'resolved'    => 'Resolved',
-                    'closed'      => 'Closed',
+                    'resolved' => 'Resolved',
+                    'closed' => 'Closed',
                 ])
                 ->native(false)
                 ->default('open')
@@ -78,7 +78,7 @@ class TicketResource extends Resource
                 ->maxLength(255),
             Select::make('assigned_to')
                 ->label('Assigned To')
-                ->options(fn(): array => User::query()->orderBy('name')->pluck('name', 'id')->all())
+                ->options(fn (): array => User::query()->orderBy('name')->pluck('name', 'id')->all())
                 ->searchable()
                 ->preload(),
             Textarea::make('description')
@@ -96,21 +96,21 @@ class TicketResource extends Resource
                 TextColumn::make('category.name')->label('Category')->toggleable(),
                 TextColumn::make('priority')->label('Priority')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'urgent' => 'danger',
-                        'high'   => 'warning',
+                        'high' => 'warning',
                         'medium' => 'info',
-                        'low'    => 'gray',
-                        default  => 'gray',
+                        'low' => 'gray',
+                        default => 'gray',
                     }),
                 TextColumn::make('status')->label('Status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'open'        => 'info',
+                    ->color(fn (string $state): string => match ($state) {
+                        'open' => 'info',
                         'in_progress' => 'warning',
-                        'resolved'    => 'success',
-                        'closed'      => 'gray',
-                        default       => 'gray',
+                        'resolved' => 'success',
+                        'closed' => 'gray',
+                        default => 'gray',
                     }),
                 TextColumn::make('requester_name')->label('Requester')->searchable()->toggleable(),
                 TextColumn::make('assignee.name')->label('Assigned To')->toggleable(),
@@ -119,16 +119,16 @@ class TicketResource extends Resource
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'open'        => 'Open',
+                        'open' => 'Open',
                         'in_progress' => 'In Progress',
-                        'resolved'    => 'Resolved',
-                        'closed'      => 'Closed',
+                        'resolved' => 'Resolved',
+                        'closed' => 'Closed',
                     ]),
                 SelectFilter::make('priority')
                     ->options([
-                        'low'    => 'Low',
+                        'low' => 'Low',
                         'medium' => 'Medium',
-                        'high'   => 'High',
+                        'high' => 'High',
                         'urgent' => 'Urgent',
                     ]),
             ])
@@ -146,9 +146,9 @@ class TicketResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListTickets::route('/'),
+            'index' => ListTickets::route('/'),
             'create' => CreateTicket::route('/create'),
-            'edit'   => EditTicket::route('/{record}/edit'),
+            'edit' => EditTicket::route('/{record}/edit'),
         ];
     }
 }

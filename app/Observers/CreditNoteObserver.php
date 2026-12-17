@@ -11,8 +11,7 @@ class CreditNoteObserver
 {
     public function __construct(
         private readonly LedgerPostingService $posting,
-    ) {
-    }
+    ) {}
 
     /**
      * Auto-post a journal entry when a credit note is created with status
@@ -20,7 +19,7 @@ class CreditNoteObserver
      */
     public function created(CreditNote $creditNote): void
     {
-        if (!in_array($creditNote->status, ['issued', 'approved'], true)) {
+        if (! in_array($creditNote->status, ['issued', 'approved'], true)) {
             return;
         }
 
@@ -36,7 +35,7 @@ class CreditNoteObserver
 
     public function updated(CreditNote $creditNote): void
     {
-        if (!$creditNote->wasChanged('status')) {
+        if (! $creditNote->wasChanged('status')) {
             return;
         }
 

@@ -140,9 +140,9 @@ class TenantPlanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListTenantPlans::route('/'),
+            'index' => ListTenantPlans::route('/'),
             'create' => CreateTenantPlan::route('/create'),
-            'edit'   => EditTenantPlan::route('/{record}/edit'),
+            'edit' => EditTenantPlan::route('/{record}/edit'),
         ];
     }
 }

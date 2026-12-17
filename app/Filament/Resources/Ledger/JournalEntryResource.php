@@ -17,8 +17,8 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -114,7 +114,7 @@ class JournalEntryResource extends Resource
                                                 LedgerAccount::active()
                                                     ->orderBy('code')
                                                     ->get()
-                                                    ->mapWithKeys(fn(LedgerAccount $a): array => [$a->id => $a->code . ' – ' . $a->name])
+                                                    ->mapWithKeys(fn (LedgerAccount $a): array => [$a->id => $a->code.' – '.$a->name])
                                             )
                                             ->searchable()
                                             ->required()
@@ -160,8 +160,8 @@ class JournalEntryResource extends Resource
                 TextColumn::make('status')
                     ->label(__('erp.common.status'))
                     ->badge()
-                    ->formatStateUsing(fn(string $state): string => (string) __('erp.ledger.statuses.' . $state, [], null) ?: $state)
-                    ->color(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => (string) __('erp.ledger.statuses.'.$state, [], null) ?: $state)
+                    ->color(fn (string $state): string => match ($state) {
                         'posted' => 'success',
                         'voided' => 'danger',
                         default => 'gray',
@@ -169,7 +169,7 @@ class JournalEntryResource extends Resource
                 TextColumn::make('source_type')
                     ->label('Source')
                     ->badge()
-                    ->formatStateUsing(fn(?string $state): string => $state ? ((string) __('erp.ledger.source_types.' . $state, [], null) ?: $state) : '—'),
+                    ->formatStateUsing(fn (?string $state): string => $state ? ((string) __('erp.ledger.source_types.'.$state, [], null) ?: $state) : '—'),
                 TextColumn::make('lines_sum_debit')
                     ->label(__('erp.ledger.debit'))
                     ->sum('lines', 'debit')
@@ -192,7 +192,7 @@ class JournalEntryResource extends Resource
                     ->label(__('erp.ledger.post_action'))
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('success')
-                    ->visible(fn(JournalEntry $record): bool => static::canAccessPermission('update') && $record->status === 'draft')
+                    ->visible(fn (JournalEntry $record): bool => static::canAccessPermission('update') && $record->status === 'draft')
                     ->requiresConfirmation()
                     ->action(function (JournalEntry $record): void {
                         try {
@@ -206,7 +206,7 @@ class JournalEntryResource extends Resource
                     ->label(__('erp.ledger.void_action'))
                     ->icon(Heroicon::OutlinedXCircle)
                     ->color('danger')
-                    ->visible(fn(JournalEntry $record): bool => static::canAccessPermission('update') && $record->status === 'posted')
+                    ->visible(fn (JournalEntry $record): bool => static::canAccessPermission('update') && $record->status === 'posted')
                     ->form([
                         Textarea::make('void_reason')
                             ->label(__('erp.ledger.void_reason'))
@@ -220,7 +220,7 @@ class JournalEntryResource extends Resource
                     ->label(__('erp.ledger.reverse_action'))
                     ->icon(Heroicon::OutlinedArrowPathRoundedSquare)
                     ->color('warning')
-                    ->visible(fn(JournalEntry $record): bool => static::canAccessPermission('update') && $record->status === 'posted' && $record->reversal_of === null)
+                    ->visible(fn (JournalEntry $record): bool => static::canAccessPermission('update') && $record->status === 'posted' && $record->reversal_of === null)
                     ->form([
                         Textarea::make('reversal_reason')
                             ->label(__('erp.ledger.reversal_reason'))
@@ -231,6 +231,7 @@ class JournalEntryResource extends Resource
                         try {
                             if ($record->hasReversal()) {
                                 Notification::make()->danger()->title(__('erp.ledger.already_reversed'))->send();
+
                                 return;
                             }
                             app(LedgerPostingService::class)->reverse(

@@ -18,7 +18,7 @@ class AuditTrailService
             $ipAddress = null;
             $userAgent = null;
 
-            if (app()->bound('request') && !app()->runningInConsole()) {
+            if (app()->bound('request') && ! app()->runningInConsole()) {
                 $request = Request::instance();
                 $ipAddress = $request->ip();
                 $userAgent = substr((string) $request->userAgent(), 0, self::USER_AGENT_MAX_LENGTH);

@@ -26,7 +26,7 @@ class WhatsappWebhookTest extends TestCase
         $this->company = $this->setUpCompany();
         $this->company->update([
             'whatsapp_device_id' => '628111222333@s.whatsapp.net',
-            'whatsapp_enabled'   => true,
+            'whatsapp_enabled' => true,
         ]);
     }
 
@@ -40,12 +40,12 @@ class WhatsappWebhookTest extends TestCase
             event: 'message',
             deviceId: $this->company->whatsapp_device_id,
             overrides: [
-                'chat_id'     => '628987654321@s.whatsapp.net',
-                'from'        => '628987654321@s.whatsapp.net',
-                'from_name'   => 'Test Client',
-                'is_from_me'  => false,
-                'text'        => 'Bonjour, je voudrais un devis.',
-                'timestamp'   => now()->toIso8601String(),
+                'chat_id' => '628987654321@s.whatsapp.net',
+                'from' => '628987654321@s.whatsapp.net',
+                'from_name' => 'Test Client',
+                'is_from_me' => false,
+                'text' => 'Bonjour, je voudrais un devis.',
+                'timestamp' => now()->toIso8601String(),
             ],
         );
 
@@ -54,8 +54,8 @@ class WhatsappWebhookTest extends TestCase
         $response->assertOk()->assertJson(['status' => 'ok']);
 
         $this->assertDatabaseHas('whatsapp_conversations', [
-            'company_id'   => $this->company->id,
-            'chat_id'      => '628987654321@s.whatsapp.net',
+            'company_id' => $this->company->id,
+            'chat_id' => '628987654321@s.whatsapp.net',
             'contact_name' => 'Test Client',
         ]);
 
@@ -64,9 +64,9 @@ class WhatsappWebhookTest extends TestCase
 
         $this->assertDatabaseHas('whatsapp_messages', [
             'conversation_id' => $conversation->id,
-            'direction'       => 'inbound',
-            'type'            => 'text',
-            'body'            => 'Bonjour, je voudrais un devis.',
+            'direction' => 'inbound',
+            'type' => 'text',
+            'body' => 'Bonjour, je voudrais un devis.',
         ]);
     }
 
@@ -130,26 +130,26 @@ class WhatsappWebhookTest extends TestCase
         // Create an existing message to update.
         $conversation = WhatsappConversation::withoutCompanyScope()->create([
             'company_id' => $this->company->id,
-            'chat_id'    => $chatId,
-            'status'     => 'open',
+            'chat_id' => $chatId,
+            'status' => 'open',
         ]);
 
         WhatsappMessage::create([
             'conversation_id' => $conversation->id,
-            'message_id'      => $msgId,
-            'direction'       => 'outbound',
-            'event_type'      => 'message',
-            'type'            => 'text',
-            'body'            => 'Test outbound',
-            'ack_status'      => 'server',
-            'sent_at'         => now(),
+            'message_id' => $msgId,
+            'direction' => 'outbound',
+            'event_type' => 'message',
+            'type' => 'text',
+            'body' => 'Test outbound',
+            'ack_status' => 'server',
+            'sent_at' => now(),
         ]);
 
         $ackPayload = [
-            'event'     => 'message.ack',
+            'event' => 'message.ack',
             'device_id' => $this->company->whatsapp_device_id,
-            'payload'   => [
-                'id'  => $msgId,
+            'payload' => [
+                'id' => $msgId,
                 'ack' => 3, // read
             ],
         ];
@@ -168,21 +168,21 @@ class WhatsappWebhookTest extends TestCase
 
         // Create a WhatsappMessageLog that would be created when sending an invoice.
         WhatsappMessageLog::withoutCompanyScope()->create([
-            'company_id'      => $this->company->id,
-            'phone'           => '628111555@s.whatsapp.net',
-            'type'            => 'file',
-            'message'         => 'Facture',
-            'status'          => 'sent',
+            'company_id' => $this->company->id,
+            'phone' => '628111555@s.whatsapp.net',
+            'type' => 'file',
+            'message' => 'Facture',
+            'status' => 'sent',
             'gowa_message_id' => $msgId,
-            'ack_status'      => 'server',
-            'sent_at'         => now(),
+            'ack_status' => 'server',
+            'sent_at' => now(),
         ]);
 
         $ackPayload = [
-            'event'     => 'message.ack',
+            'event' => 'message.ack',
             'device_id' => $this->company->whatsapp_device_id,
-            'payload'   => [
-                'id'  => $msgId,
+            'payload' => [
+                'id' => $msgId,
                 'ack' => 2, // delivered
             ],
         ];
@@ -191,7 +191,7 @@ class WhatsappWebhookTest extends TestCase
 
         $this->assertDatabaseHas('whatsapp_message_logs', [
             'gowa_message_id' => $msgId,
-            'ack_status'      => 'delivered',
+            'ack_status' => 'delivered',
         ]);
     }
 
@@ -204,15 +204,15 @@ class WhatsappWebhookTest extends TestCase
         $chatId = '628111444555@s.whatsapp.net';
 
         $payload = [
-            'event'     => 'message.reaction',
+            'event' => 'message.reaction',
             'device_id' => $this->company->whatsapp_device_id,
-            'payload'   => [
-                'id'          => 'REACT001',
-                'chat_id'     => $chatId,
-                'from'        => $chatId,
-                'is_from_me'  => false,
-                'timestamp'   => now()->toIso8601String(),
-                'reaction'    => ['emoji' => '👍'],
+            'payload' => [
+                'id' => 'REACT001',
+                'chat_id' => $chatId,
+                'from' => $chatId,
+                'is_from_me' => false,
+                'timestamp' => now()->toIso8601String(),
+                'reaction' => ['emoji' => '👍'],
             ],
         ];
 
@@ -220,8 +220,8 @@ class WhatsappWebhookTest extends TestCase
 
         $this->assertDatabaseHas('whatsapp_messages', [
             'event_type' => 'message.reaction',
-            'type'       => 'reaction',
-            'body'       => '👍',
+            'type' => 'reaction',
+            'body' => '👍',
         ]);
     }
 
@@ -235,25 +235,25 @@ class WhatsappWebhookTest extends TestCase
 
         $conversation = WhatsappConversation::withoutCompanyScope()->create([
             'company_id' => $this->company->id,
-            'chat_id'    => '628199@s.whatsapp.net',
-            'status'     => 'open',
+            'chat_id' => '628199@s.whatsapp.net',
+            'status' => 'open',
         ]);
 
         WhatsappMessage::create([
             'conversation_id' => $conversation->id,
-            'message_id'      => $msgId,
-            'direction'       => 'inbound',
-            'event_type'      => 'message',
-            'type'            => 'text',
-            'body'            => 'Original',
-            'ack_status'      => 'pending',
-            'sent_at'         => now(),
+            'message_id' => $msgId,
+            'direction' => 'inbound',
+            'event_type' => 'message',
+            'type' => 'text',
+            'body' => 'Original',
+            'ack_status' => 'pending',
+            'sent_at' => now(),
         ]);
 
         $payload = [
-            'event'     => 'message.revoked',
+            'event' => 'message.revoked',
             'device_id' => $this->company->whatsapp_device_id,
-            'payload'   => ['id' => $msgId],
+            'payload' => ['id' => $msgId],
         ];
 
         $this->postJson('/webhooks/gowa', $payload)->assertOk();
@@ -261,7 +261,7 @@ class WhatsappWebhookTest extends TestCase
         $this->assertDatabaseHas('whatsapp_messages', [
             'message_id' => $msgId,
             'event_type' => 'message.revoked',
-            'type'       => 'revoked',
+            'type' => 'revoked',
         ]);
     }
 
@@ -271,25 +271,25 @@ class WhatsappWebhookTest extends TestCase
 
         $conversation = WhatsappConversation::withoutCompanyScope()->create([
             'company_id' => $this->company->id,
-            'chat_id'    => '628299@s.whatsapp.net',
-            'status'     => 'open',
+            'chat_id' => '628299@s.whatsapp.net',
+            'status' => 'open',
         ]);
 
         WhatsappMessage::create([
             'conversation_id' => $conversation->id,
-            'message_id'      => $msgId,
-            'direction'       => 'inbound',
-            'event_type'      => 'message',
-            'type'            => 'text',
-            'body'            => 'To be deleted',
-            'ack_status'      => 'pending',
-            'sent_at'         => now(),
+            'message_id' => $msgId,
+            'direction' => 'inbound',
+            'event_type' => 'message',
+            'type' => 'text',
+            'body' => 'To be deleted',
+            'ack_status' => 'pending',
+            'sent_at' => now(),
         ]);
 
         $payload = [
-            'event'     => 'message.deleted',
+            'event' => 'message.deleted',
             'device_id' => $this->company->whatsapp_device_id,
-            'payload'   => ['id' => $msgId],
+            'payload' => ['id' => $msgId],
         ];
 
         $this->postJson('/webhooks/gowa', $payload)->assertOk();
@@ -303,15 +303,15 @@ class WhatsappWebhookTest extends TestCase
 
     public function test_webhook_links_conversation_to_existing_client(): void
     {
-        $phone  = '628777888999';
-        $chatId = $phone . '@s.whatsapp.net';
+        $phone = '628777888999';
+        $chatId = $phone.'@s.whatsapp.net';
 
         $client = Client::withoutCompanyScope()->create([
-            'company_id'   => $this->company->id,
-            'type'         => 'company',
+            'company_id' => $this->company->id,
+            'type' => 'company',
             'company_name' => 'Auto-Link Corp',
-            'phone'        => $phone,
-            'status'       => 'active',
+            'phone' => $phone,
+            'status' => 'active',
         ]);
 
         $payload = $this->messagePayload(
@@ -323,7 +323,7 @@ class WhatsappWebhookTest extends TestCase
         $this->postJson('/webhooks/gowa', $payload)->assertOk();
 
         $this->assertDatabaseHas('whatsapp_conversations', [
-            'chat_id'   => $chatId,
+            'chat_id' => $chatId,
             'client_id' => $client->id,
         ]);
     }
@@ -369,16 +369,16 @@ class WhatsappWebhookTest extends TestCase
         array $overrides = [],
     ): array {
         return [
-            'event'     => $event,
+            'event' => $event,
             'device_id' => $deviceId,
-            'payload'   => array_merge([
-                'id'         => 'MSG_' . uniqid(),
-                'chat_id'    => '628111222333@s.whatsapp.net',
-                'from'       => '628111222333@s.whatsapp.net',
-                'from_name'  => 'Sender',
+            'payload' => array_merge([
+                'id' => 'MSG_'.uniqid(),
+                'chat_id' => '628111222333@s.whatsapp.net',
+                'from' => '628111222333@s.whatsapp.net',
+                'from_name' => 'Sender',
                 'is_from_me' => false,
-                'text'       => 'Hello',
-                'timestamp'  => now()->toIso8601String(),
+                'text' => 'Hello',
+                'timestamp' => now()->toIso8601String(),
             ], $overrides),
         ];
     }

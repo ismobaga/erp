@@ -10,12 +10,12 @@ use Illuminate\Support\Carbon;
 /**
  * Tracks the tenant's onboarding workflow progress.
  *
- * @property int         $id
- * @property int         $company_id
- * @property array       $completed_steps
- * @property bool        $is_complete
+ * @property int $id
+ * @property int $company_id
+ * @property array $completed_steps
+ * @property bool $is_complete
  * @property Carbon|null $completed_at
- * @property array|null  $metadata
+ * @property array|null $metadata
  */
 class TenantOnboarding extends Model
 {
@@ -33,9 +33,9 @@ class TenantOnboarding extends Model
     {
         return [
             'completed_steps' => 'array',
-            'is_complete'     => 'boolean',
-            'completed_at'    => 'datetime',
-            'metadata'        => 'array',
+            'is_complete' => 'boolean',
+            'completed_at' => 'datetime',
+            'metadata' => 'array',
         ];
     }
 
@@ -62,7 +62,7 @@ class TenantOnboarding extends Model
     {
         $steps = (array) ($this->completed_steps ?? []);
 
-        if (!in_array($step, $steps, true)) {
+        if (! in_array($step, $steps, true)) {
             $steps[] = $step;
             $this->completed_steps = $steps;
         }
@@ -70,7 +70,7 @@ class TenantOnboarding extends Model
         $allSteps = array_keys((array) config('saas.onboarding_steps', []));
 
         if ($allSteps !== [] && empty(array_diff($allSteps, $steps))) {
-            $this->is_complete  = true;
+            $this->is_complete = true;
             $this->completed_at = $this->completed_at ?? now();
         }
 

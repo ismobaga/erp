@@ -157,16 +157,16 @@ class ListUsers extends ListRecords
 
                     try {
                         $whatsappSendService->sendTextToPhone($phone, implode("\n", [
-                            'Bonjour ' . $user->name . ',',
-                            'Vous avez été invité(e) à rejoindre ' . config('app.name', 'ERP') . ' en tant que ' . ($roleLabels[$data['role']] ?? $spatieRoleName) . '.',
-                            'Connexion : ' . url('/admin/login'),
-                            'Identifiant : ' . $user->email,
-                            'Téléphone : ' . $phone,
-                            'Mot de passe provisoire : ' . $temporaryPassword,
+                            'Bonjour '.$user->name.',',
+                            'Vous avez été invité(e) à rejoindre '.config('app.name', 'ERP').' en tant que '.($roleLabels[$data['role']] ?? $spatieRoleName).'.',
+                            'Connexion : '.url('/admin/login'),
+                            'Identifiant : '.$user->email,
+                            'Téléphone : '.$phone,
+                            'Mot de passe provisoire : '.$temporaryPassword,
                             'Merci de le modifier à votre première connexion.',
                         ]));
                     } catch (\Throwable) {
-                        report(new \RuntimeException('WhatsApp invitation delivery failed for user ID ' . $user->getKey()));
+                        report(new \RuntimeException('WhatsApp invitation delivery failed for user ID '.$user->getKey()));
                     }
 
                     app(AuditTrailService::class)->log('staff_invited', $user, [
@@ -179,7 +179,7 @@ class ListUsers extends ListRecords
 
                     Notification::make()
                         ->title('Invitation envoyée')
-                        ->body($data['name'] . ' a été créé(e) et une invitation a été envoyée à ' . $data['email'] . ' et au ' . $phone . '.')
+                        ->body($data['name'].' a été créé(e) et une invitation a été envoyée à '.$data['email'].' et au '.$phone.'.')
                         ->success()
                         ->send();
                 }),

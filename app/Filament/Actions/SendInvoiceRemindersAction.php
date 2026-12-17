@@ -29,13 +29,13 @@ class SendInvoiceRemindersAction extends Action
 
         $this
             ->label('Envoyer les rappels')
-            ->visible(fn(): bool => auth()->user()?->can('invoices.update') ?? false)
+            ->visible(fn (): bool => auth()->user()?->can('invoices.update') ?? false)
             ->action(function (): void {
                 $sent = $this->dispatchReminders();
 
                 Notification::make()
                     ->title($sent > 0
-                        ? 'Rappels envoyés pour ' . $sent . ' facture(s) à échéance demain.'
+                        ? 'Rappels envoyés pour '.$sent.' facture(s) à échéance demain.'
                         : 'Aucune facture à échéance demain nécessitant un rappel.')
                     ->success()
                     ->send();
@@ -64,7 +64,7 @@ class SendInvoiceRemindersAction extends Action
         foreach ($invoices as $invoice) {
             $client = $invoice->client;
 
-            if (!$client || blank($client->email)) {
+            if (! $client || blank($client->email)) {
                 continue;
             }
 

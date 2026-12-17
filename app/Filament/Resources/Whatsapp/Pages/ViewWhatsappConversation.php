@@ -26,7 +26,7 @@ class ViewWhatsappConversation extends ViewRecord
                 TextEntry::make('contact_name')->label('Nom du contact'),
                 TextEntry::make('client.company_name')
                     ->label('Client')
-                    ->formatStateUsing(fn(?string $state, WhatsappConversation $record): string => $state ?: ($record->client?->contact_name ?? '-')),
+                    ->formatStateUsing(fn (?string $state, WhatsappConversation $record): string => $state ?: ($record->client?->contact_name ?? '-')),
                 TextEntry::make('status')->badge()->label('Statut'),
                 TextEntry::make('assignedUser.name')->label('Assigné à'),
                 TextEntry::make('last_message_at')->dateTime()->label('Dernier message'),
@@ -43,10 +43,10 @@ class ViewWhatsappConversation extends ViewRecord
                         }
 
                         return $messages->map(function (WhatsappMessage $msg): string {
-                            $dir    = $msg->isInbound() ? '← ' : '→ ';
-                            $time   = $msg->sent_at?->format('d/m/Y H:i') ?? '';
-                            $body   = $msg->body ?? '[' . $msg->type . ']';
-                            $status = $msg->isOutbound() ? ' [' . $msg->ack_status . ']' : '';
+                            $dir = $msg->isInbound() ? '← ' : '→ ';
+                            $time = $msg->sent_at?->format('d/m/Y H:i') ?? '';
+                            $body = $msg->body ?? '['.$msg->type.']';
+                            $status = $msg->isOutbound() ? ' ['.$msg->ack_status.']' : '';
 
                             return sprintf('%s [%s] %s%s', $dir, $time, $body, $status);
                         })->implode("\n");
@@ -72,9 +72,9 @@ class ViewWhatsappConversation extends ViewRecord
                 ->action(function (array $data, GowaClient $gowa): void {
                     /** @var WhatsappConversation $conversation */
                     $conversation = $this->getRecord();
-                    $company      = currentCompany();
+                    $company = currentCompany();
 
-                    if (!$company || blank($company->whatsapp_device_id)) {
+                    if (! $company || blank($company->whatsapp_device_id)) {
                         Notification::make()->title('Device ID manquant')->danger()->send();
 
                         return;
@@ -92,13 +92,13 @@ class ViewWhatsappConversation extends ViewRecord
 
                         WhatsappMessage::create([
                             'conversation_id' => $conversation->id,
-                            'message_id'      => data_get($response, 'results.message_id'),
-                            'direction'       => 'outbound',
-                            'event_type'      => 'message',
-                            'type'            => 'text',
-                            'body'            => $data['message'],
-                            'ack_status'      => 'server',
-                            'sent_at'         => now(),
+                            'message_id' => data_get($response, 'results.message_id'),
+                            'direction' => 'outbound',
+                            'event_type' => 'message',
+                            'type' => 'text',
+                            'body' => $data['message'],
+                            'ack_status' => 'server',
+                            'sent_at' => now(),
                         ]);
 
                         $conversation->update(['last_message_at' => now()]);

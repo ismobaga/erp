@@ -34,7 +34,7 @@ trait HasBillingFormConcerns
      *
      * @param  array<int, array<string, mixed>>  $items
      * @param  float  $discount  Total discount amount (subtracted from subtotal).
-     * @param  float  $tax       Total tax amount (added to subtotal after discount).
+     * @param  float  $tax  Total tax amount (added to subtotal after discount).
      * @return array{subtotal: float, total: float}
      */
     protected static function calculateTotals(array $items, float $discount, float $tax): array
@@ -42,18 +42,18 @@ trait HasBillingFormConcerns
         $subtotal = Money::zero();
 
         foreach ($items as $item) {
-            $qty   = (string) ($item['quantity'] ?? 0);
+            $qty = (string) ($item['quantity'] ?? 0);
             $price = (string) ($item['unit_price'] ?? 0);
             $subtotal = $subtotal->add(Money::of($qty)->multiply($price));
         }
 
         $discountMoney = Money::of((string) $discount);
-        $taxMoney      = Money::of((string) $tax);
-        $total         = Money::zero()->max($subtotal->subtract($discountMoney)->add($taxMoney));
+        $taxMoney = Money::of((string) $tax);
+        $total = Money::zero()->max($subtotal->subtract($discountMoney)->add($taxMoney));
 
         return [
             'subtotal' => $subtotal->toFloat(),
-            'total'    => $total->toFloat(),
+            'total' => $total->toFloat(),
         ];
     }
 }

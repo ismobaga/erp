@@ -31,7 +31,7 @@ class TaxProfileResolver
         $profile = array_merge($default, $countryProfile, $regionProfile);
         $profile['rate'] = (float) ($profile['rate'] ?? 0.0);
         $profile['mode'] = (string) ($profile['mode'] ?? 'exclusive');
-        $profile['matched'] = !empty($countryProfile) || !empty($regionProfile) || $profile['rate'] > 0;
+        $profile['matched'] = ! empty($countryProfile) || ! empty($regionProfile) || $profile['rate'] > 0;
         $profile['country'] = $client?->country ?: null;
         $profile['region'] = $client?->city ?: null;
 

@@ -19,7 +19,7 @@ class FinanceTerminalOverview extends Widget
     protected function getViewData(): array
     {
         try {
-            if (!Schema::hasTable('invoices') || !Schema::hasTable('payments')) {
+            if (! Schema::hasTable('invoices') || ! Schema::hasTable('payments')) {
                 return $this->placeholderData();
             }
 
@@ -32,7 +32,7 @@ class FinanceTerminalOverview extends Widget
                 ->count();
 
             $flagged = Payment::query()
-                ->where(fn($query) => $query->whereNull('invoice_id')->orWhereNull('reference')->orWhere('reference', ''))
+                ->where(fn ($query) => $query->whereNull('invoice_id')->orWhereNull('reference')->orWhere('reference', ''))
                 ->count();
 
             return [
@@ -56,6 +56,6 @@ class FinanceTerminalOverview extends Widget
 
     protected function money(float $amount): string
     {
-        return 'FCFA ' . number_format($amount, 2, '.', ' ');
+        return 'FCFA '.number_format($amount, 2, '.', ' ');
     }
 }

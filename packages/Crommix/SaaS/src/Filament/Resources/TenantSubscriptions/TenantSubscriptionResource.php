@@ -2,12 +2,10 @@
 
 namespace Crommix\SaaS\Filament\Resources\TenantSubscriptions;
 
-use App\Models\Company;
 use BackedEnum;
 use Crommix\SaaS\Filament\Resources\TenantSubscriptions\Pages\CreateTenantSubscription;
 use Crommix\SaaS\Filament\Resources\TenantSubscriptions\Pages\EditTenantSubscription;
 use Crommix\SaaS\Filament\Resources\TenantSubscriptions\Pages\ListTenantSubscriptions;
-use Crommix\SaaS\Models\TenantPlan;
 use Crommix\SaaS\Models\TenantSubscription;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -17,7 +15,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -57,11 +54,11 @@ class TenantSubscriptionResource extends Resource
             Select::make('status')
                 ->label('Status')
                 ->options([
-                    'active'    => 'Active',
-                    'trialing'  => 'Trialing',
-                    'past_due'  => 'Past Due',
+                    'active' => 'Active',
+                    'trialing' => 'Trialing',
+                    'past_due' => 'Past Due',
                     'cancelled' => 'Cancelled',
-                    'expired'   => 'Expired',
+                    'expired' => 'Expired',
                 ])
                 ->required(),
             DateTimePicker::make('trial_ends_at')
@@ -90,13 +87,13 @@ class TenantSubscriptionResource extends Resource
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(static fn(string $state): string => match ($state) {
-                        'active'    => 'success',
-                        'trialing'  => 'info',
-                        'past_due'  => 'warning',
+                    ->color(static fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'trialing' => 'info',
+                        'past_due' => 'warning',
                         'cancelled' => 'danger',
-                        'expired'   => 'gray',
-                        default     => 'gray',
+                        'expired' => 'gray',
+                        default => 'gray',
                     }),
                 TextColumn::make('trial_ends_at')
                     ->label('Trial Ends')
@@ -115,11 +112,11 @@ class TenantSubscriptionResource extends Resource
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'active'    => 'Active',
-                        'trialing'  => 'Trialing',
-                        'past_due'  => 'Past Due',
+                        'active' => 'Active',
+                        'trialing' => 'Trialing',
+                        'past_due' => 'Past Due',
                         'cancelled' => 'Cancelled',
-                        'expired'   => 'Expired',
+                        'expired' => 'Expired',
                     ]),
                 SelectFilter::make('plan_id')
                     ->label('Plan')
@@ -134,9 +131,9 @@ class TenantSubscriptionResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListTenantSubscriptions::route('/'),
+            'index' => ListTenantSubscriptions::route('/'),
             'create' => CreateTenantSubscription::route('/create'),
-            'edit'   => EditTenantSubscription::route('/{record}/edit'),
+            'edit' => EditTenantSubscription::route('/{record}/edit'),
         ];
     }
 }

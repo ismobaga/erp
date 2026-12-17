@@ -32,7 +32,7 @@ class InvoiceObserver
      */
     public function updated(Invoice $invoice): void
     {
-        if (!$invoice->wasChanged('status')) {
+        if (! $invoice->wasChanged('status')) {
             return;
         }
 

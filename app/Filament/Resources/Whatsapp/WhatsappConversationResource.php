@@ -8,12 +8,12 @@ use App\Filament\Resources\Whatsapp\Pages\ViewWhatsappConversation;
 use App\Models\User;
 use App\Models\WhatsappConversation;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -50,12 +50,12 @@ class WhatsappConversationResource extends Resource
             ->columns([
                 TextColumn::make('displayName')
                     ->label('Contact')
-                    ->getStateUsing(fn(WhatsappConversation $record): string => $record->displayName())
+                    ->getStateUsing(fn (WhatsappConversation $record): string => $record->displayName())
                     ->searchable(query: function ($query, string $search): void {
                         $query->where(function ($q) use ($search): void {
                             $q->where('chat_id', 'like', "%{$search}%")
                                 ->orWhere('contact_name', 'like', "%{$search}%")
-                                ->orWhereHas('client', fn($cq) => $cq->where('company_name', 'like', "%{$search}%")
+                                ->orWhereHas('client', fn ($cq) => $cq->where('company_name', 'like', "%{$search}%")
                                     ->orWhere('contact_name', 'like', "%{$search}%"));
                         });
                     }),
@@ -65,11 +65,11 @@ class WhatsappConversationResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('client.company_name')
                     ->label('Client')
-                    ->formatStateUsing(fn(?string $state, WhatsappConversation $record): string => $state ?: ($record->client?->contact_name ?? '-'))
+                    ->formatStateUsing(fn (?string $state, WhatsappConversation $record): string => $state ?: ($record->client?->contact_name ?? '-'))
                     ->searchable(),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'open' => 'success',
                         'closed' => 'gray',
                         default => 'warning',
@@ -100,24 +100,24 @@ class WhatsappConversationResource extends Resource
                     ->form([
                         Select::make('assigned_to')
                             ->label('Assigner à')
-                            ->options(fn(): array => User::query()->where('status', 'active')->pluck('name', 'id')->toArray())
+                            ->options(fn (): array => User::query()->where('status', 'active')->pluck('name', 'id')->toArray())
                             ->searchable()
                             ->nullable(),
                     ])
-                    ->action(fn(WhatsappConversation $record, array $data) => $record->update(['assigned_to' => $data['assigned_to']])),
+                    ->action(fn (WhatsappConversation $record, array $data) => $record->update(['assigned_to' => $data['assigned_to']])),
                 Action::make('close')
                     ->label('Fermer')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn(WhatsappConversation $record): bool => $record->status === 'open')
-                    ->action(fn(WhatsappConversation $record) => $record->update(['status' => 'closed'])),
+                    ->visible(fn (WhatsappConversation $record): bool => $record->status === 'open')
+                    ->action(fn (WhatsappConversation $record) => $record->update(['status' => 'closed'])),
                 Action::make('reopen')
                     ->label('Rouvrir')
                     ->icon('heroicon-o-arrow-path')
                     ->color('warning')
-                    ->visible(fn(WhatsappConversation $record): bool => $record->status === 'closed')
-                    ->action(fn(WhatsappConversation $record) => $record->update(['status' => 'open'])),
+                    ->visible(fn (WhatsappConversation $record): bool => $record->status === 'closed')
+                    ->action(fn (WhatsappConversation $record) => $record->update(['status' => 'open'])),
             ])
             ->defaultSort('last_message_at', 'desc');
     }

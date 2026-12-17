@@ -4,6 +4,7 @@ namespace Crommix\Inventory\Services;
 
 use Crommix\Inventory\Models\Product;
 use Crommix\Inventory\Models\StockMovement;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -31,22 +32,22 @@ class InventoryService
             $referenceId,
         ): StockMovement {
             $quantityBefore = $product->stock_quantity;
-            $quantityAfter  = $quantityBefore + $quantity;
+            $quantityAfter = $quantityBefore + $quantity;
 
             $product->update(['stock_quantity' => $quantityAfter]);
 
             return StockMovement::create([
-                'company_id'     => $product->company_id,
-                'product_id'     => $product->id,
-                'warehouse_id'   => $warehouseId,
-                'type'           => $type,
-                'quantity'       => $quantity,
-                'quantity_before'=> $quantityBefore,
+                'company_id' => $product->company_id,
+                'product_id' => $product->id,
+                'warehouse_id' => $warehouseId,
+                'type' => $type,
+                'quantity' => $quantity,
+                'quantity_before' => $quantityBefore,
                 'quantity_after' => $quantityAfter,
                 'reference_type' => $referenceType,
-                'reference_id'   => $referenceId,
-                'notes'          => $notes,
-                'created_by'     => Auth::id(),
+                'reference_id' => $referenceId,
+                'notes' => $notes,
+                'created_by' => Auth::id(),
             ]);
         });
     }
@@ -54,9 +55,9 @@ class InventoryService
     /**
      * Return all products below their minimum stock level.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, Product>
+     * @return Collection<int, Product>
      */
-    public function lowStockProducts(): \Illuminate\Database\Eloquent\Collection
+    public function lowStockProducts(): Collection
     {
         return Product::active()->lowStock()->get();
     }

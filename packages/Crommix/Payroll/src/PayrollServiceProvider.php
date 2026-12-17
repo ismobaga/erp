@@ -24,20 +24,20 @@ class PayrollServiceProvider extends ServiceProvider implements ModuleContract
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/payroll.php', 'payroll');
+        $this->mergeConfigFrom(__DIR__.'/../config/payroll.php', 'payroll');
     }
 
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/../config/payroll.php' => config_path('payroll.php'),
+            __DIR__.'/../config/payroll.php' => config_path('payroll.php'),
         ], 'payroll-config');
 
-        if (!static::isEnabled()) {
+        if (! static::isEnabled()) {
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
     }
 }

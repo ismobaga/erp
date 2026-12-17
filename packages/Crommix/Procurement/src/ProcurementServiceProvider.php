@@ -24,20 +24,20 @@ class ProcurementServiceProvider extends ServiceProvider implements ModuleContra
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/procurement.php', 'procurement');
+        $this->mergeConfigFrom(__DIR__.'/../config/procurement.php', 'procurement');
     }
 
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/../config/procurement.php' => config_path('procurement.php'),
+            __DIR__.'/../config/procurement.php' => config_path('procurement.php'),
         ], 'procurement-config');
 
-        if (!static::isEnabled()) {
+        if (! static::isEnabled()) {
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
     }
 }

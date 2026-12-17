@@ -17,7 +17,7 @@ class SendWhatsappReminders extends Command
 
     public function handle(WhatsappSendService $whatsapp): int
     {
-        $days  = max(0, (int) $this->option('days'));
+        $days = max(0, (int) $this->option('days'));
         $total = 0;
         $skipped = 0;
 
@@ -30,7 +30,7 @@ class SendWhatsappReminders extends Command
                 Invoice::query()
                     ->where('status', 'sent')
                     ->where('due_date', $dueDate)
-                    ->whereHas('client', fn($q) => $q->whereNotNull('phone'))
+                    ->whereHas('client', fn ($q) => $q->whereNotNull('phone'))
                     ->with('client')
                     ->each(function (Invoice $invoice) use ($whatsapp, &$total, &$skipped): void {
                         /** @var Client $client */
@@ -38,7 +38,7 @@ class SendWhatsappReminders extends Command
 
                         if (blank($client?->phone)) {
                             $skipped++;
-                            $this->line('  Skipped invoice #' . $invoice->invoice_number . ' (no phone)');
+                            $this->line('  Skipped invoice #'.$invoice->invoice_number.' (no phone)');
 
                             return;
                         }
@@ -46,10 +46,10 @@ class SendWhatsappReminders extends Command
                         try {
                             $whatsapp->sendPaymentReminder($invoice);
                             $total++;
-                            $this->line('  Sent reminder for invoice #' . $invoice->invoice_number . ' → ' . $client->phone);
+                            $this->line('  Sent reminder for invoice #'.$invoice->invoice_number.' → '.$client->phone);
                         } catch (\Throwable $e) {
                             $skipped++;
-                            $this->error('  Failed for invoice #' . $invoice->invoice_number . ': ' . $e->getMessage());
+                            $this->error('  Failed for invoice #'.$invoice->invoice_number.': '.$e->getMessage());
                         }
                     });
             }

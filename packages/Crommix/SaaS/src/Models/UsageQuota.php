@@ -10,12 +10,12 @@ use Illuminate\Support\Carbon;
 /**
  * Tracks a tenant's usage against a specific metric quota.
  *
- * @property int         $id
- * @property int         $company_id
- * @property string      $metric
- * @property int         $used
- * @property int|null    $limit       NULL means unlimited.
- * @property string      $period
+ * @property int $id
+ * @property int $company_id
+ * @property string $metric
+ * @property int $used
+ * @property int|null $limit NULL means unlimited.
+ * @property string $period
  * @property Carbon|null $reset_at
  */
 class UsageQuota extends Model
@@ -34,8 +34,8 @@ class UsageQuota extends Model
     protected function casts(): array
     {
         return [
-            'used'     => 'integer',
-            'limit'    => 'integer',
+            'used' => 'integer',
+            'limit' => 'integer',
             'reset_at' => 'datetime',
         ];
     }

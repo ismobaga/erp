@@ -16,12 +16,12 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Utilities\Get;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -115,9 +115,9 @@ class UserResource extends Resource
                                 TextInput::make('password')
                                     ->password()
                                     ->revealable()
-                                    ->dehydrated(fn($state): bool => filled($state))
-                                    ->dehydrateStateUsing(fn($state): string => Hash::make($state))
-                                    ->required(fn(string $operation): bool => $operation === 'create'),
+                                    ->dehydrated(fn ($state): bool => filled($state))
+                                    ->dehydrateStateUsing(fn ($state): string => Hash::make($state))
+                                    ->required(fn (string $operation): bool => $operation === 'create'),
                             ]),
                     ]),
             ])
@@ -130,14 +130,14 @@ class UserResource extends Resource
             ->columns([
                 TextColumn::make('name')
                     ->label('Collaborateur')
-                    ->description(fn(User $record): ?string => $record->email ?? $record->phone)
+                    ->description(fn (User $record): ?string => $record->email ?? $record->phone)
                     ->searchable(['name', 'email'])
                     ->sortable(),
                 TextColumn::make('access_tier')
                     ->label('Niveau d’accès')
-                    ->state(fn(User $record): string => static::resolveAccessTier($record))
+                    ->state(fn (User $record): string => static::resolveAccessTier($record))
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'Accès admin' => 'primary',
                         'Restreint' => 'danger',
                         'Prestataire' => 'warning',
@@ -145,14 +145,14 @@ class UserResource extends Resource
                     }),
                 TextColumn::make('role_summary')
                     ->label('Permissions')
-                    ->state(fn(User $record): string => $record->getRoleNames()->join(', ') ?: 'Espace standard')
+                    ->state(fn (User $record): string => $record->getRoleNames()->join(', ') ?: 'Espace standard')
                     ->wrap(),
                 TextColumn::make('phone')
                     ->label('Contact')
                     ->placeholder('Aucune ligne directe'),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
                         'away' => 'warning',
                         'restricted' => 'danger',
@@ -230,17 +230,17 @@ class UserResource extends Resource
 
     protected static function resolveAccessTier(User $record): string
     {
-        $roles = $record->getRoleNames()->map(fn(string $role): string => str($role)->lower()->toString());
+        $roles = $record->getRoleNames()->map(fn (string $role): string => str($role)->lower()->toString());
 
         if ($record->status === 'restricted') {
             return 'Restreint';
         }
 
-        if ($roles->contains(fn(string $role): bool => str_contains($role, 'admin'))) {
+        if ($roles->contains(fn (string $role): bool => str_contains($role, 'admin'))) {
             return 'Accès admin';
         }
 
-        if ($roles->contains(fn(string $role): bool => str_contains($role, 'contract'))) {
+        if ($roles->contains(fn (string $role): bool => str_contains($role, 'contract'))) {
             return 'Prestataire';
         }
 

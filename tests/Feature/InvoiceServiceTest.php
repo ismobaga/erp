@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ApplyPaymentAction;
 use App\Actions\ConvertQuoteToInvoiceAction;
 use App\Events\InvoiceIssued;
 use App\Events\PaymentRecorded;
@@ -23,6 +24,7 @@ class InvoiceServiceTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Client $client;
 
     protected function setUp(): void
@@ -215,7 +217,7 @@ class InvoiceServiceTest extends TestCase
             'recorded_by' => $this->user->id,
         ]);
 
-        $action = app(\App\Actions\ApplyPaymentAction::class);
+        $action = app(ApplyPaymentAction::class);
         $action->execute($payment);
 
         // After execute(), the payment has been saved so $payment->id is set.

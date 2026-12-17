@@ -32,10 +32,10 @@ class PayrollRun extends Model implements HasTenantScope
     protected function casts(): array
     {
         return [
-            'total_gross'      => 'decimal:2',
-            'total_net'        => 'decimal:2',
+            'total_gross' => 'decimal:2',
+            'total_net' => 'decimal:2',
             'total_deductions' => 'decimal:2',
-            'processed_at'     => 'datetime',
+            'processed_at' => 'datetime',
         ];
     }
 

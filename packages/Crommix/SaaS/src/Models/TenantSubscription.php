@@ -10,16 +10,16 @@ use Illuminate\Support\Carbon;
 /**
  * Tracks a tenant's active subscription to a plan.
  *
- * @property int         $id
- * @property int         $company_id
- * @property int         $plan_id
- * @property string      $status
+ * @property int $id
+ * @property int $company_id
+ * @property int $plan_id
+ * @property string $status
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $current_period_start
  * @property Carbon|null $current_period_end
  * @property Carbon|null $cancelled_at
  * @property string|null $external_reference
- * @property array|null  $metadata
+ * @property array|null $metadata
  */
 class TenantSubscription extends Model
 {
@@ -40,11 +40,11 @@ class TenantSubscription extends Model
     protected function casts(): array
     {
         return [
-            'trial_ends_at'        => 'datetime',
+            'trial_ends_at' => 'datetime',
             'current_period_start' => 'datetime',
-            'current_period_end'   => 'datetime',
-            'cancelled_at'         => 'datetime',
-            'metadata'             => 'array',
+            'current_period_end' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'metadata' => 'array',
         ];
     }
 
@@ -79,7 +79,7 @@ class TenantSubscription extends Model
     public function isExpired(): bool
     {
         return $this->status === 'expired'
-            || ($this->current_period_end !== null && $this->current_period_end->isPast() && !$this->isTrialing());
+            || ($this->current_period_end !== null && $this->current_period_end->isPast() && ! $this->isTrialing());
     }
 
     public function isValid(): bool

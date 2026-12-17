@@ -10,6 +10,7 @@ use App\Filament\Resources\Clients\Pages\ViewClientDetails;
 use App\Filament\Resources\RelationManagers\NotesRelationManager;
 use App\Models\Client;
 use App\Services\TaxProfileResolver;
+use App\Services\Whatsapp\WhatsappSendService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -19,8 +20,9 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -82,7 +84,7 @@ class ClientResource extends Resource
                                     ->native(false)
                                     ->required(),
                                 TextInput::make('company_name')
-                                    ->label(fn(Get $get): string => $get('type') === 'individual' ? 'Nom du client' : 'Nom de l’entreprise')
+                                    ->label(fn (Get $get): string => $get('type') === 'individual' ? 'Nom du client' : 'Nom de l’entreprise')
                                     ->placeholder('Entreprise Exemple SARL')
                                     ->required()
                                     ->columnSpanFull(),
@@ -146,7 +148,7 @@ class ClientResource extends Resource
                                         $label = $profile['label'] ?? 'Profil standard';
                                         $rate = number_format((float) ($profile['rate'] ?? 0), 2, ',', ' ');
 
-                                        return $label . ' · ' . $rate . ' %';
+                                        return $label.' · '.$rate.' %';
                                     })
                                     ->columnSpanFull(),
                             ]),
@@ -170,11 +172,11 @@ class ClientResource extends Resource
     {
         return $table
             ->defaultSort('updated_at', 'desc')
-            ->recordUrl(fn(Client $client): string => static::getUrl('details', ['record' => $client]))
+            ->recordUrl(fn (Client $client): string => static::getUrl('details', ['record' => $client]))
             ->columns([
                 TextColumn::make('identity')
                     ->label('Client')
-                    ->state(fn(Client $record): string => $record->company_name ?: $record->contact_name ?: 'Client sans nom')
+                    ->state(fn (Client $record): string => $record->company_name ?: $record->contact_name ?: 'Client sans nom')
                     ->searchable(['company_name', 'contact_name', 'email']),
                 TextColumn::make('type')
                     ->badge(),
@@ -196,24 +198,24 @@ class ClientResource extends Resource
                     ->label(__('erp.actions.details'))
                     ->icon(Heroicon::OutlinedEye)
                     ->color('gray')
-                    ->url(fn(Client $client): string => static::getUrl('details', ['record' => $client])),
+                    ->url(fn (Client $client): string => static::getUrl('details', ['record' => $client])),
                 Action::make('sendWhatsapp')
                     ->label('Message WhatsApp')
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->color('success')
-                    ->visible(fn(Client $record): bool => filled($record->phone) && (auth()->user()?->can('clients.view') ?? false))
+                    ->visible(fn (Client $record): bool => filled($record->phone) && (auth()->user()?->can('clients.view') ?? false))
                     ->form([
-                        \Filament\Forms\Components\Textarea::make('message')
+                        Textarea::make('message')
                             ->label('Message')
                             ->required()
                             ->rows(4),
                     ])
-                    ->action(function (Client $record, array $data, \App\Services\Whatsapp\WhatsappSendService $service): void {
+                    ->action(function (Client $record, array $data, WhatsappSendService $service): void {
                         $log = $service->sendTextToClient($record, $data['message']);
                         if ($log->status === 'sent') {
-                            \Filament\Notifications\Notification::make()->title('Message envoyé via WhatsApp')->success()->send();
+                            Notification::make()->title('Message envoyé via WhatsApp')->success()->send();
                         } else {
-                            \Filament\Notifications\Notification::make()->title('Échec de l\'envoi WhatsApp')->body($log->error_message)->danger()->send();
+                            Notification::make()->title('Échec de l\'envoi WhatsApp')->body($log->error_message)->danger()->send();
                         }
                     }),
                 EditAction::make(),
@@ -420,9 +422,9 @@ class ClientResource extends Resource
         ];
 
         $secondaryOptions = collect($allCountries)
-            ->reject(fn(string $c): bool => in_array($c, $taxProfileCountries, true))
+            ->reject(fn (string $c): bool => in_array($c, $taxProfileCountries, true))
             ->sort()
-            ->mapWithKeys(fn(string $c): array => [$c => $c])
+            ->mapWithKeys(fn (string $c): array => [$c => $c])
             ->all();
 
         return array_merge($primaryOptions, $secondaryOptions);

@@ -22,14 +22,14 @@ class StaffDirectoryStats extends StatsOverviewWidget
         try {
             $companyId = currentCompany()?->id;
 
-            if (!Schema::hasTable('users') || $companyId === null) {
+            if (! Schema::hasTable('users') || $companyId === null) {
                 return $this->placeholderStats();
             }
 
-            $total = User::query()->whereHas('companies', fn($q) => $q->where('companies.id', $companyId))->count();
-            $active = User::query()->whereHas('companies', fn($q) => $q->where('companies.id', $companyId))->where('status', 'active')->count();
+            $total = User::query()->whereHas('companies', fn ($q) => $q->where('companies.id', $companyId))->count();
+            $active = User::query()->whereHas('companies', fn ($q) => $q->where('companies.id', $companyId))->where('status', 'active')->count();
             $managers = Schema::hasTable('model_has_roles')
-                ? User::query()->whereHas('companies', fn($q) => $q->where('companies.id', $companyId))->whereHas('roles', fn($query) => $query->whereIn('name', ['manager', 'project-manager', 'project manager']))->count()
+                ? User::query()->whereHas('companies', fn ($q) => $q->where('companies.id', $companyId))->whereHas('roles', fn ($query) => $query->whereIn('name', ['manager', 'project-manager', 'project manager']))->count()
                 : 0;
             $rate = $total > 0 ? round(($active / $total) * 100, 1) : 0;
 
@@ -37,16 +37,16 @@ class StaffDirectoryStats extends StatsOverviewWidget
                 Stat::make('Total staff', number_format($total))
                     ->description('Registered collaborators in the directory')
                     ->color('primary')
-                    ->chart($this->countTrend($companyId, fn($query) => $query)),
+                    ->chart($this->countTrend($companyId, fn ($query) => $query)),
                 Stat::make('Currently active', number_format($active))
                     ->description('Available for current operations')
                     ->color('success')
-                    ->chart($this->countTrend($companyId, fn($query) => $query->where('users.status', 'active'))),
+                    ->chart($this->countTrend($companyId, fn ($query) => $query->where('users.status', 'active'))),
                 Stat::make('Project managers', number_format($managers))
                     ->description('Leadership and delivery oversight roles')
                     ->color('info')
                     ->chart($this->managerTrend($companyId)),
-                Stat::make('Operational rate', number_format($rate, 1) . '%')
+                Stat::make('Operational rate', number_format($rate, 1).'%')
                     ->description('Active share of the workforce ledger')
                     ->color('warning')
                     ->chart($this->rateTrend($companyId)),
@@ -92,7 +92,7 @@ class StaffDirectoryStats extends StatsOverviewWidget
 
     protected function managerTrend(int $companyId): array
     {
-        if (!Schema::hasTable('model_has_roles') || !Schema::hasTable('roles')) {
+        if (! Schema::hasTable('model_has_roles') || ! Schema::hasTable('roles')) {
             return array_fill(0, 7, 0);
         }
 
@@ -102,9 +102,9 @@ class StaffDirectoryStats extends StatsOverviewWidget
                 $end = now()->copy()->subMonths($offset)->endOfMonth();
 
                 return User::query()
-                    ->whereHas('companies', fn($q) => $q->where('companies.id', $companyId))
+                    ->whereHas('companies', fn ($q) => $q->where('companies.id', $companyId))
                     ->whereBetween('created_at', [$start->toDateTimeString(), $end->toDateTimeString()])
-                    ->whereHas('roles', fn($query) => $query->whereIn('name', ['manager', 'project-manager', 'project manager', 'Project Manager']))
+                    ->whereHas('roles', fn ($query) => $query->whereIn('name', ['manager', 'project-manager', 'project manager', 'Project Manager']))
                     ->count();
             })
             ->all();

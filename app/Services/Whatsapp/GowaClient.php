@@ -3,8 +3,9 @@
 namespace App\Services\Whatsapp;
 
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -12,10 +13,15 @@ use RuntimeException;
 class GowaClient
 {
     private string $baseUrl;
+
     private ?string $username;
+
     private ?string $password;
+
     private int $timeout;
+
     private int $retryTimes;
+
     private int $retrySleepMs;
 
     public function __construct()
@@ -43,8 +49,8 @@ class GowaClient
 
     public function sendFile(string $phone, string $filePath, ?string $caption = null, ?string $deviceId = null): array
     {
-        if (!is_file($filePath) || !is_readable($filePath)) {
-            throw new RuntimeException('WhatsApp file attachment is missing or unreadable: ' . $filePath);
+        if (! is_file($filePath) || ! is_readable($filePath)) {
+            throw new RuntimeException('WhatsApp file attachment is missing or unreadable: '.$filePath);
         }
 
         $stream = fopen($filePath, 'r');
@@ -52,7 +58,7 @@ class GowaClient
         try {
             $response = $this->client($deviceId)
                 ->attach('file', $stream, basename($filePath))
-                ->post($this->baseUrl . '/send/file', array_filter([
+                ->post($this->baseUrl.'/send/file', array_filter([
                     'phone' => $phone,
                     'caption' => $caption,
                 ]));
@@ -75,7 +81,7 @@ class GowaClient
 
         return $this->requestJson(
             method: 'get',
-            path: '/devices/' . rawurlencode((string) $deviceId) . '/status',
+            path: '/devices/'.rawurlencode((string) $deviceId).'/status',
             deviceId: $deviceId,
         );
     }
@@ -88,7 +94,7 @@ class GowaClient
 
         return $this->requestJson(
             method: 'get',
-            path: '/devices/' . rawurlencode((string) $deviceId) . '/login',
+            path: '/devices/'.rawurlencode((string) $deviceId).'/login',
             deviceId: $deviceId,
         );
     }
@@ -97,7 +103,7 @@ class GowaClient
     {
         return $this->requestJson(
             method: 'post',
-            path: '/devices/' . rawurlencode($deviceId) . '/login/code',
+            path: '/devices/'.rawurlencode($deviceId).'/login/code',
             deviceId: $deviceId,
             query: ['phone' => $phone],
         );
@@ -107,7 +113,7 @@ class GowaClient
     {
         return $this->requestJson(
             method: 'post',
-            path: '/devices/' . rawurlencode($deviceId) . '/logout',
+            path: '/devices/'.rawurlencode($deviceId).'/logout',
             deviceId: $deviceId,
         );
     }
@@ -116,7 +122,7 @@ class GowaClient
     {
         return $this->requestJson(
             method: 'post',
-            path: '/devices/' . rawurlencode($deviceId) . '/reconnect',
+            path: '/devices/'.rawurlencode($deviceId).'/reconnect',
             deviceId: $deviceId,
         );
     }
@@ -145,7 +151,7 @@ class GowaClient
     {
         return $this->requestJson(
             method: 'get',
-            path: '/devices/' . rawurlencode($deviceId),
+            path: '/devices/'.rawurlencode($deviceId),
         );
     }
 
@@ -153,7 +159,7 @@ class GowaClient
     {
         return $this->requestJson(
             method: 'delete',
-            path: '/devices/' . rawurlencode($deviceId),
+            path: '/devices/'.rawurlencode($deviceId),
         );
     }
 
@@ -174,15 +180,15 @@ class GowaClient
         array $payload = [],
     ): array {
         $client = $this->client($deviceId);
-        $url = $this->baseUrl . $path;
+        $url = $this->baseUrl.$path;
 
         if (filled($deviceId)) {
             // GOWA accepts either X-Device-Id header or device_id query param.
             $query['device_id'] = $query['device_id'] ?? $deviceId;
         }
 
-        if (!empty($query)) {
-            $url .= '?' . http_build_query($query);
+        if (! empty($query)) {
+            $url .= '?'.http_build_query($query);
         }
 
         $response = match (strtolower($method)) {
@@ -191,7 +197,7 @@ class GowaClient
             'post' => $client->post($url, $payload),
             'put' => $client->put($url, $payload),
             'patch' => $client->patch($url, $payload),
-            default => throw new \InvalidArgumentException('Unsupported HTTP method: ' . $method),
+            default => throw new \InvalidArgumentException('Unsupported HTTP method: '.$method),
         };
 
         $this->throwWithContext($response);
@@ -218,7 +224,7 @@ class GowaClient
         return $client;
     }
 
-    private function throwWithContext(\Illuminate\Http\Client\Response $response): void
+    private function throwWithContext(Response $response): void
     {
         if ($response->successful()) {
             return;
@@ -232,8 +238,8 @@ class GowaClient
             throw new RuntimeException(sprintf(
                 'GOWA request failed (%d%s%s)',
                 $response->status(),
-                filled($code) ? ', code: ' . $code : '',
-                filled($message) ? ', message: ' . $message : ''
+                filled($code) ? ', code: '.$code : '',
+                filled($message) ? ', message: '.$message : ''
             ));
         }
 

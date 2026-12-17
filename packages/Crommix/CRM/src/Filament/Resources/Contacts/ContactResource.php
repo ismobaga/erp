@@ -140,9 +140,9 @@ class ContactResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListContacts::route('/'),
+            'index' => ListContacts::route('/'),
             'create' => CreateContact::route('/create'),
-            'edit'   => EditContact::route('/{record}/edit'),
+            'edit' => EditContact::route('/{record}/edit'),
         ];
     }
 }

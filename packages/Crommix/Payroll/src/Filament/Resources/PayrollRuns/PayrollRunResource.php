@@ -63,9 +63,9 @@ class PayrollRunResource extends Resource
                 // 'completed' is intentionally absent: completion goes through
                 // the Complete action so the run is posted to the ledger.
                 ->options([
-                    'draft'      => 'Draft',
+                    'draft' => 'Draft',
                     'processing' => 'Processing',
-                    'cancelled'  => 'Cancelled',
+                    'cancelled' => 'Cancelled',
                 ])
                 ->native(false)
                 ->default('draft')
@@ -88,21 +88,21 @@ class PayrollRunResource extends Resource
                 TextColumn::make('total_net')->label('Net')->money('USD')->sortable(),
                 TextColumn::make('status')->label('Status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'completed'  => 'success',
+                    ->color(fn (string $state): string => match ($state) {
+                        'completed' => 'success',
                         'processing' => 'warning',
-                        'cancelled'  => 'danger',
-                        default      => 'gray',
+                        'cancelled' => 'danger',
+                        default => 'gray',
                     }),
                 TextColumn::make('processed_at')->label('Processed')->dateTime('d/m/Y')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'draft'      => 'Draft',
+                        'draft' => 'Draft',
                         'processing' => 'Processing',
-                        'completed'  => 'Completed',
-                        'cancelled'  => 'Cancelled',
+                        'completed' => 'Completed',
+                        'cancelled' => 'Cancelled',
                     ]),
             ])
             ->recordActions([
@@ -156,9 +156,9 @@ class PayrollRunResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListPayrollRuns::route('/'),
+            'index' => ListPayrollRuns::route('/'),
             'create' => CreatePayrollRun::route('/create'),
-            'edit'   => EditPayrollRun::route('/{record}/edit'),
+            'edit' => EditPayrollRun::route('/{record}/edit'),
         ];
     }
 }

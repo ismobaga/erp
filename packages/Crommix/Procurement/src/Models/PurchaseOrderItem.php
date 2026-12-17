@@ -24,9 +24,9 @@ class PurchaseOrderItem extends Model
     protected function casts(): array
     {
         return [
-            'quantity'          => 'decimal:3',
-            'unit_price'        => 'decimal:2',
-            'total_price'       => 'decimal:2',
+            'quantity' => 'decimal:3',
+            'unit_price' => 'decimal:2',
+            'total_price' => 'decimal:2',
             'quantity_received' => 'decimal:3',
         ];
     }

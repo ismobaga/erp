@@ -30,7 +30,7 @@ class BackupDownloadController extends Controller
         $directory = trim((string) config('erp.resilience.backups.directory', 'backups'), '/');
 
         // Path must stay inside the configured backups directory.
-        abort_unless(is_string($path) && str_starts_with($path, $directory . '/'), 403);
+        abort_unless(is_string($path) && str_starts_with($path, $directory.'/'), 403);
         abort_unless(Storage::disk($disk)->exists($path), 404);
 
         $realFilePath = realpath(Storage::disk($disk)->path($path));
@@ -39,7 +39,7 @@ class BackupDownloadController extends Controller
         abort_unless(
             $realFilePath !== false
             && $allowedDir !== false
-            && str_starts_with($realFilePath, $allowedDir . DIRECTORY_SEPARATOR),
+            && str_starts_with($realFilePath, $allowedDir.DIRECTORY_SEPARATOR),
             403
         );
 

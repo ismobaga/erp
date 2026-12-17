@@ -11,7 +11,7 @@ class SupportService
     /**
      * Create a new support ticket.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function createTicket(array $data): Ticket
     {
@@ -24,13 +24,13 @@ class SupportService
     public function addReply(Ticket $ticket, string $body, bool $isInternal = false): TicketReply
     {
         $reply = $ticket->replies()->create([
-            'user_id'     => Auth::id(),
-            'body'        => $body,
+            'user_id' => Auth::id(),
+            'body' => $body,
             'is_internal' => $isInternal,
         ]);
 
         // Move ticket to in_progress on first staff reply if still open.
-        if ($ticket->status === 'open' && !$isInternal) {
+        if ($ticket->status === 'open' && ! $isInternal) {
             $ticket->update(['status' => 'in_progress']);
         }
 
@@ -53,7 +53,7 @@ class SupportService
     public function resolveTicket(Ticket $ticket): Ticket
     {
         $ticket->update([
-            'status'      => 'resolved',
+            'status' => 'resolved',
             'resolved_at' => now(),
         ]);
 
@@ -66,7 +66,7 @@ class SupportService
     public function closeTicket(Ticket $ticket): Ticket
     {
         $ticket->update([
-            'status'    => 'closed',
+            'status' => 'closed',
             'closed_at' => now(),
         ]);
 

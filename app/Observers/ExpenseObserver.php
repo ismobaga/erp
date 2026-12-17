@@ -18,7 +18,7 @@ class ExpenseObserver
      */
     public function updated(Expense $expense): void
     {
-        if (!$expense->wasChanged('approval_status')) {
+        if (! $expense->wasChanged('approval_status')) {
             return;
         }
 

@@ -47,7 +47,7 @@ class WhatsappMessageLogResource extends Resource
             ->columns([
                 TextColumn::make('client.company_name')
                     ->label('Client')
-                    ->formatStateUsing(fn(?string $state, WhatsappMessageLog $record): string => $state ?: ($record->client?->contact_name ?? '-'))
+                    ->formatStateUsing(fn (?string $state, WhatsappMessageLog $record): string => $state ?: ($record->client?->contact_name ?? '-'))
                     ->searchable(),
                 TextColumn::make('phone')
                     ->label('Téléphone')
@@ -57,7 +57,7 @@ class WhatsappMessageLogResource extends Resource
                     ->label('Type'),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'sent' => 'success',
                         'failed' => 'danger',
                         default => 'warning',

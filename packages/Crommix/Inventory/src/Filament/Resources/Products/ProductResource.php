@@ -63,7 +63,7 @@ class ProductResource extends Resource
                 ->maxLength(255),
             Select::make('category_id')
                 ->label('Category')
-                ->options(fn(): array => ProductCategory::query()->pluck('name', 'id')->all())
+                ->options(fn (): array => ProductCategory::query()->pluck('name', 'id')->all())
                 ->searchable()
                 ->preload(),
             Textarea::make('description')
@@ -73,9 +73,9 @@ class ProductResource extends Resource
                 ->label('Unit')
                 ->options([
                     'pcs' => 'Pieces',
-                    'kg'  => 'Kilograms',
-                    'l'   => 'Litres',
-                    'm'   => 'Metres',
+                    'kg' => 'Kilograms',
+                    'l' => 'Litres',
+                    'm' => 'Metres',
                     'box' => 'Box',
                 ])
                 ->native(false)
@@ -122,9 +122,9 @@ class ProductResource extends Resource
                 SelectFilter::make('unit')
                     ->options([
                         'pcs' => 'Pieces',
-                        'kg'  => 'Kilograms',
-                        'l'   => 'Litres',
-                        'm'   => 'Metres',
+                        'kg' => 'Kilograms',
+                        'l' => 'Litres',
+                        'm' => 'Metres',
                         'box' => 'Box',
                     ]),
             ])
@@ -142,9 +142,9 @@ class ProductResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListProducts::route('/'),
+            'index' => ListProducts::route('/'),
             'create' => CreateProduct::route('/create'),
-            'edit'   => EditProduct::route('/{record}/edit'),
+            'edit' => EditProduct::route('/{record}/edit'),
         ];
     }
 }

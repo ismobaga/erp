@@ -19,7 +19,7 @@ class SendInvoiceActionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testSendInvoiceReminderActionQueuesMailAndLogsAuditEntry(): void
+    public function test_send_invoice_reminder_action_queues_mail_and_logs_audit_entry(): void
     {
         Mail::fake();
 
@@ -55,7 +55,7 @@ class SendInvoiceActionsTest extends TestCase
         ]);
     }
 
-    public function testSendInvoiceReminderActionSkipsWhenClientHasNoEmail(): void
+    public function test_send_invoice_reminder_action_skips_when_client_has_no_email(): void
     {
         Mail::fake();
 
@@ -90,7 +90,7 @@ class SendInvoiceActionsTest extends TestCase
         ]);
     }
 
-    public function testSendInvoiceWhatsappActionUsesService(): void
+    public function test_send_invoice_whatsapp_action_uses_service(): void
     {
         $user = User::factory()->create(['status' => 'active']);
         $this->actingAs($user);
@@ -112,7 +112,7 @@ class SendInvoiceActionsTest extends TestCase
             'updated_by' => $user->id,
         ]);
 
-        $log = new WhatsappMessageLog();
+        $log = new WhatsappMessageLog;
         $log->status = 'sent';
 
         $service = $this->createMock(WhatsappSendService::class);
@@ -126,7 +126,7 @@ class SendInvoiceActionsTest extends TestCase
         app(SendInvoiceWhatsappAction::class)->execute($invoice);
     }
 
-    public function testSendInvoiceWhatsappReminderActionUsesService(): void
+    public function test_send_invoice_whatsapp_reminder_action_uses_service(): void
     {
         $user = User::factory()->create(['status' => 'active']);
         $this->actingAs($user);
@@ -148,7 +148,7 @@ class SendInvoiceActionsTest extends TestCase
             'updated_by' => $user->id,
         ]);
 
-        $log = new WhatsappMessageLog();
+        $log = new WhatsappMessageLog;
         $log->status = 'failed';
         $log->error_message = 'mocked failure';
 

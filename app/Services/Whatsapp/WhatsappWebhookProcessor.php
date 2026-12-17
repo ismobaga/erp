@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\WhatsappConversation;
 use App\Models\WhatsappMessage;
 use App\Models\WhatsappMessageLog;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
 class WhatsappWebhookProcessor
@@ -18,7 +19,7 @@ class WhatsappWebhookProcessor
      */
     public function process(array $payload): void
     {
-        $event    = (string) ($payload['event'] ?? '');
+        $event = (string) ($payload['event'] ?? '');
         $deviceId = (string) ($payload['device_id'] ?? '');
 
         if (blank($event) || blank($deviceId)) {
@@ -46,20 +47,20 @@ class WhatsappWebhookProcessor
 
         try {
             match ($event) {
-                'message'           => $this->handleMessage($company, $data, $payload),
-                'message.ack'       => $this->handleAck($company, $data),
-                'message.reaction'  => $this->handleReaction($company, $data, $payload),
-                'message.edited'    => $this->handleEdited($company, $data, $payload),
-                'message.revoked'   => $this->handleRevoked($company, $data),
-                'message.deleted'   => $this->handleDeleted($company, $data),
-                'call.offer'        => $this->handleCallOffer($company, $data, $payload),
-                default             => $this->handleUnknown($event, $data),
+                'message' => $this->handleMessage($company, $data, $payload),
+                'message.ack' => $this->handleAck($company, $data),
+                'message.reaction' => $this->handleReaction($company, $data, $payload),
+                'message.edited' => $this->handleEdited($company, $data, $payload),
+                'message.revoked' => $this->handleRevoked($company, $data),
+                'message.deleted' => $this->handleDeleted($company, $data),
+                'call.offer' => $this->handleCallOffer($company, $data, $payload),
+                default => $this->handleUnknown($event, $data),
             };
         } catch (\Throwable $e) {
             Log::error('WhatsApp webhook processing error.', [
-                'event'     => $event,
+                'event' => $event,
                 'device_id' => $deviceId,
-                'error'     => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -69,15 +70,15 @@ class WhatsappWebhookProcessor
     // -------------------------------------------------------------------------
 
     /**
-     * @param  array<string, mixed>  $data     payload object
-     * @param  array<string, mixed>  $envelope full webhook body
+     * @param  array<string, mixed>  $data  payload object
+     * @param  array<string, mixed>  $envelope  full webhook body
      */
     private function handleMessage(Company $company, array $data, array $envelope): void
     {
-        $chatId   = (string) ($data['chat_id'] ?? '');
-        $fromJid  = (string) ($data['from'] ?? '');
+        $chatId = (string) ($data['chat_id'] ?? '');
+        $fromJid = (string) ($data['from'] ?? '');
         $fromName = (string) ($data['from_name'] ?? '');
-        $msgId    = (string) ($data['id'] ?? '');
+        $msgId = (string) ($data['id'] ?? '');
         $isFromMe = (bool) ($data['is_from_me'] ?? false);
 
         if (blank($chatId)) {
@@ -91,22 +92,22 @@ class WhatsappWebhookProcessor
 
         WhatsappMessage::create([
             'conversation_id' => $conversation->id,
-            'message_id'      => $msgId,
-            'direction'       => $isFromMe ? 'outbound' : 'inbound',
-            'event_type'      => 'message',
-            'type'            => $type,
-            'body'            => $body,
-            'media_url'       => $mediaUrl,
-            'from_jid'        => $fromJid,
-            'ack_status'      => $isFromMe ? 'server' : 'pending',
-            'sent_at'         => $this->parseTimestamp($data['timestamp'] ?? null),
-            'raw_payload'     => $envelope,
+            'message_id' => $msgId,
+            'direction' => $isFromMe ? 'outbound' : 'inbound',
+            'event_type' => 'message',
+            'type' => $type,
+            'body' => $body,
+            'media_url' => $mediaUrl,
+            'from_jid' => $fromJid,
+            'ack_status' => $isFromMe ? 'server' : 'pending',
+            'sent_at' => $this->parseTimestamp($data['timestamp'] ?? null),
+            'raw_payload' => $envelope,
         ]);
 
         $conversation->update(['last_message_at' => now()]);
 
         // Attempt to match conversation to a client if not yet linked.
-        if ($conversation->client_id === null && !$isFromMe) {
+        if ($conversation->client_id === null && ! $isFromMe) {
             $this->tryLinkClient($conversation, $chatId);
         }
     }
@@ -114,15 +115,15 @@ class WhatsappWebhookProcessor
     /** @param  array<string, mixed>  $data */
     private function handleAck(Company $company, array $data): void
     {
-        $msgId     = (string) ($data['id'] ?? '');
-        $ackLevel  = (int) ($data['ack'] ?? 0);
+        $msgId = (string) ($data['id'] ?? '');
+        $ackLevel = (int) ($data['ack'] ?? 0);
 
         if (blank($msgId)) {
             return;
         }
 
         $ackStatus = $this->ackLevelToStatus($ackLevel);
-        $now       = now();
+        $now = now();
 
         // Update WhatsappMessage if tracked in conversation.
         $message = WhatsappMessage::query()
@@ -132,11 +133,11 @@ class WhatsappWebhookProcessor
         if ($message) {
             $updates = ['ack_status' => $ackStatus];
 
-            if ($ackLevel >= 2 && !$message->delivered_at) {
+            if ($ackLevel >= 2 && ! $message->delivered_at) {
                 $updates['delivered_at'] = $now;
             }
 
-            if ($ackLevel >= 3 && !$message->read_at) {
+            if ($ackLevel >= 3 && ! $message->read_at) {
                 $updates['read_at'] = $now;
             }
 
@@ -154,11 +155,11 @@ class WhatsappWebhookProcessor
         if ($log) {
             $logUpdates = ['ack_status' => $ackStatus];
 
-            if ($ackLevel >= 2 && !$log->delivered_at) {
+            if ($ackLevel >= 2 && ! $log->delivered_at) {
                 $logUpdates['delivered_at'] = $now;
             }
 
-            if ($ackLevel >= 3 && !$log->read_at) {
+            if ($ackLevel >= 3 && ! $log->read_at) {
                 $logUpdates['read_at'] = $now;
             }
 
@@ -172,9 +173,9 @@ class WhatsappWebhookProcessor
      */
     private function handleReaction(Company $company, array $data, array $envelope): void
     {
-        $chatId  = (string) ($data['chat_id'] ?? '');
+        $chatId = (string) ($data['chat_id'] ?? '');
         $fromJid = (string) ($data['from'] ?? '');
-        $msgId   = (string) ($data['id'] ?? '');
+        $msgId = (string) ($data['id'] ?? '');
 
         if (blank($chatId)) {
             return;
@@ -184,15 +185,15 @@ class WhatsappWebhookProcessor
 
         WhatsappMessage::create([
             'conversation_id' => $conversation->id,
-            'message_id'      => $msgId,
-            'direction'       => (bool) ($data['is_from_me'] ?? false) ? 'outbound' : 'inbound',
-            'event_type'      => 'message.reaction',
-            'type'            => 'reaction',
-            'body'            => (string) ($data['reaction']['emoji'] ?? ''),
-            'from_jid'        => $fromJid,
-            'ack_status'      => 'pending',
-            'sent_at'         => $this->parseTimestamp($data['timestamp'] ?? null),
-            'raw_payload'     => $envelope,
+            'message_id' => $msgId,
+            'direction' => (bool) ($data['is_from_me'] ?? false) ? 'outbound' : 'inbound',
+            'event_type' => 'message.reaction',
+            'type' => 'reaction',
+            'body' => (string) ($data['reaction']['emoji'] ?? ''),
+            'from_jid' => $fromJid,
+            'ack_status' => 'pending',
+            'sent_at' => $this->parseTimestamp($data['timestamp'] ?? null),
+            'raw_payload' => $envelope,
         ]);
 
         $conversation->update(['last_message_at' => now()]);
@@ -205,7 +206,7 @@ class WhatsappWebhookProcessor
     private function handleEdited(Company $company, array $data, array $envelope): void
     {
         $chatId = (string) ($data['chat_id'] ?? '');
-        $msgId  = (string) ($data['id'] ?? '');
+        $msgId = (string) ($data['id'] ?? '');
 
         if (blank($chatId) || blank($msgId)) {
             return;
@@ -216,7 +217,7 @@ class WhatsappWebhookProcessor
 
         if ($existing) {
             $existing->update([
-                'body'        => (string) ($data['text'] ?? $data['body'] ?? $existing->body),
+                'body' => (string) ($data['text'] ?? $data['body'] ?? $existing->body),
                 'raw_payload' => $envelope,
             ]);
         }
@@ -256,7 +257,7 @@ class WhatsappWebhookProcessor
      */
     private function handleCallOffer(Company $company, array $data, array $envelope): void
     {
-        $chatId  = (string) ($data['chat_id'] ?? $data['from'] ?? '');
+        $chatId = (string) ($data['chat_id'] ?? $data['from'] ?? '');
         $fromJid = (string) ($data['from'] ?? '');
 
         if (blank($chatId)) {
@@ -267,15 +268,15 @@ class WhatsappWebhookProcessor
 
         WhatsappMessage::create([
             'conversation_id' => $conversation->id,
-            'message_id'      => (string) ($data['id'] ?? ''),
-            'direction'       => 'inbound',
-            'event_type'      => 'call.offer',
-            'type'            => 'call',
-            'body'            => 'Appel entrant',
-            'from_jid'        => $fromJid,
-            'ack_status'      => 'pending',
-            'sent_at'         => $this->parseTimestamp($data['timestamp'] ?? null),
-            'raw_payload'     => $envelope,
+            'message_id' => (string) ($data['id'] ?? ''),
+            'direction' => 'inbound',
+            'event_type' => 'call.offer',
+            'type' => 'call',
+            'body' => 'Appel entrant',
+            'from_jid' => $fromJid,
+            'ack_status' => 'pending',
+            'sent_at' => $this->parseTimestamp($data['timestamp'] ?? null),
+            'raw_payload' => $envelope,
         ]);
 
         $conversation->update(['last_message_at' => now()]);
@@ -314,7 +315,7 @@ class WhatsappWebhookProcessor
     private function tryLinkClient(WhatsappConversation $conversation, string $chatId): void
     {
         // Only link 1-to-1 chats (groups end with @g.us).
-        if (!str_ends_with($chatId, '@s.whatsapp.net')) {
+        if (! str_ends_with($chatId, '@s.whatsapp.net')) {
             return;
         }
 
@@ -324,7 +325,7 @@ class WhatsappWebhookProcessor
             ->where('company_id', $conversation->company_id)
             ->where(function ($q) use ($phone): void {
                 $q->where('phone', $phone)
-                  ->orWhere('phone', '+' . $phone);
+                    ->orWhere('phone', '+'.$phone);
             })
             ->first();
 
@@ -399,22 +400,22 @@ class WhatsappWebhookProcessor
     private function ackLevelToStatus(int $level): string
     {
         return match ($level) {
-            1       => 'server',
-            2       => 'delivered',
-            3       => 'read',
-            4       => 'played',
+            1 => 'server',
+            2 => 'delivered',
+            3 => 'read',
+            4 => 'played',
             default => 'pending',
         };
     }
 
-    private function parseTimestamp(mixed $ts): ?\Carbon\Carbon
+    private function parseTimestamp(mixed $ts): ?Carbon
     {
         if (blank($ts)) {
             return null;
         }
 
         try {
-            return \Carbon\Carbon::parse((string) $ts);
+            return Carbon::parse((string) $ts);
         } catch (\Throwable) {
             return null;
         }

@@ -5,7 +5,6 @@ namespace Crommix\Procurement\Services;
 use Crommix\Inventory\Models\Product;
 use Crommix\Inventory\Services\InventoryService;
 use Crommix\Procurement\Models\PurchaseOrder;
-use Crommix\Procurement\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -16,8 +15,8 @@ class ProcurementService
     /**
      * Create a purchase order with line items.
      *
-     * @param array<string, mixed>          $orderData
-     * @param array<int, array<string, mixed>> $items
+     * @param  array<string, mixed>  $orderData
+     * @param  array<int, array<string, mixed>>  $items
      */
     public function createOrder(array $orderData, array $items = []): PurchaseOrder
     {
@@ -39,7 +38,7 @@ class ProcurementService
     public function approve(PurchaseOrder $order, int $userId): PurchaseOrder
     {
         $order->update([
-            'status'      => 'approved',
+            'status' => 'approved',
             'approved_by' => $userId,
             'approved_at' => now(),
         ]);

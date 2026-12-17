@@ -34,10 +34,10 @@ class PurchaseOrder extends Model implements HasTenantScope
     protected function casts(): array
     {
         return [
-            'order_date'    => 'date',
+            'order_date' => 'date',
             'expected_date' => 'date',
-            'total_amount'  => 'decimal:2',
-            'approved_at'   => 'datetime',
+            'total_amount' => 'decimal:2',
+            'approved_at' => 'datetime',
         ];
     }
 

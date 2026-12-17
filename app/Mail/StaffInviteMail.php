@@ -18,9 +18,13 @@ class StaffInviteMail extends Mailable
     }
 
     public string $companyName;
+
     public string $companyEmail;
+
     public string $userName;
+
     public ?string $userEmail;
+
     public string $loginUrl;
 
     public function __construct(

@@ -36,7 +36,7 @@ class Lead extends Model implements HasTenantScope
     {
         return [
             'estimated_value' => 'decimal:2',
-            'converted_at'    => 'datetime',
+            'converted_at' => 'datetime',
         ];
     }
 

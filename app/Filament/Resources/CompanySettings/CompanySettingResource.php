@@ -18,11 +18,11 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -178,7 +178,7 @@ class CompanySettingResource extends Resource
                                         'growing' => 'Growing — Modules intermédiaires',
                                         'full' => 'Full — Tous les modules',
                                     ])
-                                    ->placeholder('Défaut serveur (' . config('erp.edition.active', 'full') . ')')
+                                    ->placeholder('Défaut serveur ('.config('erp.edition.active', 'full').')')
                                     ->native(false)
                                     ->nullable()
                                     ->live()
@@ -280,7 +280,7 @@ class CompanySettingResource extends Resource
 
     public static function canView(Model $record): bool
     {
-        if (!static::canAccessPermission('view')) {
+        if (! static::canAccessPermission('view')) {
             return false;
         }
 
@@ -292,7 +292,7 @@ class CompanySettingResource extends Resource
 
     public static function canEdit(Model $record): bool
     {
-        if (!static::canAccessPermission('update')) {
+        if (! static::canAccessPermission('update')) {
             return false;
         }
 

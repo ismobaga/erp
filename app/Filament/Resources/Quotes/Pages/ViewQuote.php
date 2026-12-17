@@ -8,14 +8,14 @@ use App\Models\Quote;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Support\Enums\TextSize;
-use Filament\Support\Icons\Heroicon;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\TextSize;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ViewQuote extends ViewRecord
@@ -37,10 +37,10 @@ class ViewQuote extends ViewRecord
                 ->label('Convertir en facture')
                 ->icon('heroicon-o-document-check')
                 ->color('success')
-                ->visible(fn(): bool =>
+                ->visible(fn (): bool =>
                     /** @var Quote $record */
                     in_array($this->getRecord()->status, ['draft', 'sent', 'accepted', 'expired'], true)
-                    && !$this->getRecord()->invoice()->exists()
+                    && ! $this->getRecord()->invoice()->exists()
                     && (auth()->user()?->can('invoices.create') ?? false))
                 ->requiresConfirmation()
                 ->modalHeading('Convertir le devis en facture')
@@ -52,7 +52,7 @@ class ViewQuote extends ViewRecord
 
                     Notification::make()
                         ->title('Facture créée')
-                        ->body('La facture ' . $invoice->invoice_number . ' a été créée à partir du devis ' . $record->quote_number . '.')
+                        ->body('La facture '.$invoice->invoice_number.' a été créée à partir du devis '.$record->quote_number.'.')
                         ->success()
                         ->send();
 
@@ -62,7 +62,7 @@ class ViewQuote extends ViewRecord
                 ->label('Télécharger PDF')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
-                ->url(fn(): string => route('quotes.pdf', ['quote' => $this->getRecord(), 'download' => 1])),
+                ->url(fn (): string => route('quotes.pdf', ['quote' => $this->getRecord(), 'download' => 1])),
             EditAction::make()->label('Modifier'),
             DeleteAction::make(),
         ];
@@ -85,8 +85,7 @@ class ViewQuote extends ViewRecord
                                 ->copyable(),
                             TextEntry::make('client.company_name')
                                 ->label('Client')
-                                ->state(fn(Quote $record): string =>
-                                    $record->client?->company_name
+                                ->state(fn (Quote $record): string => $record->client?->company_name
                                     ?: $record->client?->contact_name
                                     ?: '—'),
                             TextEntry::make('issue_date')
@@ -107,7 +106,7 @@ class ViewQuote extends ViewRecord
                             TextEntry::make('status')
                                 ->label('Statut')
                                 ->badge()
-                                ->formatStateUsing(fn(string $state): string => match ($state) {
+                                ->formatStateUsing(fn (string $state): string => match ($state) {
                                     'draft' => 'Brouillon',
                                     'sent' => 'Envoyé au client',
                                     'accepted' => 'Accepté',
@@ -126,20 +125,16 @@ class ViewQuote extends ViewRecord
                         ->schema([
                             TextEntry::make('subtotal')
                                 ->label('Sous-total')
-                                ->formatStateUsing(fn($state): string =>
-                                    QuoteResource::formatMoney((float) $state)),
+                                ->formatStateUsing(fn ($state): string => QuoteResource::formatMoney((float) $state)),
                             TextEntry::make('discount_total')
                                 ->label('Remise')
-                                ->formatStateUsing(fn($state): string =>
-                                    QuoteResource::formatMoney((float) $state)),
+                                ->formatStateUsing(fn ($state): string => QuoteResource::formatMoney((float) $state)),
                             TextEntry::make('tax_total')
                                 ->label('Taxes')
-                                ->formatStateUsing(fn($state): string =>
-                                    QuoteResource::formatMoney((float) $state)),
+                                ->formatStateUsing(fn ($state): string => QuoteResource::formatMoney((float) $state)),
                             TextEntry::make('total')
                                 ->label('Total général')
-                                ->formatStateUsing(fn($state): string =>
-                                    QuoteResource::formatMoney((float) $state))
+                                ->formatStateUsing(fn ($state): string => QuoteResource::formatMoney((float) $state))
                                 ->size(TextSize::Large),
                         ]),
 

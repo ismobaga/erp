@@ -11,10 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Allows enabling or disabling a feature for a specific company regardless
  * of what the plan includes.
  *
- * @property int    $id
- * @property int    $company_id
+ * @property int $id
+ * @property int $company_id
  * @property string $feature
- * @property bool   $enabled
+ * @property bool $enabled
  * @property array|null $metadata
  */
 class FeatureFlag extends Model
@@ -31,7 +31,7 @@ class FeatureFlag extends Model
     protected function casts(): array
     {
         return [
-            'enabled'  => 'boolean',
+            'enabled' => 'boolean',
             'metadata' => 'array',
         ];
     }

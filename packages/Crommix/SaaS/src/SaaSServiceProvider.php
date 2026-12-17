@@ -25,7 +25,7 @@ class SaaSServiceProvider extends ServiceProvider implements ModuleContract
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/saas.php', 'saas');
+        $this->mergeConfigFrom(__DIR__.'/../config/saas.php', 'saas');
 
         // Register TenantManager as a singleton so it can be injected
         // or resolved anywhere in the application.
@@ -35,14 +35,14 @@ class SaaSServiceProvider extends ServiceProvider implements ModuleContract
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/../config/saas.php' => config_path('saas.php'),
+            __DIR__.'/../config/saas.php' => config_path('saas.php'),
         ], 'saas-config');
 
-        if (!static::isEnabled()) {
+        if (! static::isEnabled()) {
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
     }
 }

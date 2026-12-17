@@ -72,21 +72,21 @@ class LeadResource extends Resource
             Select::make('source')
                 ->label('Source')
                 ->options([
-                    'website'  => 'Website',
+                    'website' => 'Website',
                     'referral' => 'Referral',
-                    'social'   => 'Social Media',
-                    'ads'      => 'Advertising',
-                    'other'    => 'Other',
+                    'social' => 'Social Media',
+                    'ads' => 'Advertising',
+                    'other' => 'Other',
                 ])
                 ->native(false),
             Select::make('status')
                 ->label('Status')
                 ->options([
-                    'new'       => 'New',
+                    'new' => 'New',
                     'contacted' => 'Contacted',
                     'qualified' => 'Qualified',
                     'converted' => 'Converted',
-                    'lost'      => 'Lost',
+                    'lost' => 'Lost',
                 ])
                 ->native(false)
                 ->default('new')
@@ -97,7 +97,7 @@ class LeadResource extends Resource
                 ->prefix('$'),
             Select::make('assigned_to')
                 ->label('Assigned To')
-                ->options(fn(): array => User::query()->orderBy('name')->pluck('name', 'id')->all())
+                ->options(fn (): array => User::query()->orderBy('name')->pluck('name', 'id')->all())
                 ->searchable()
                 ->preload(),
             Textarea::make('notes')
@@ -117,13 +117,13 @@ class LeadResource extends Resource
                 TextColumn::make('source')->label('Source')->badge(),
                 TextColumn::make('status')->label('Status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'new'       => 'info',
+                    ->color(fn (string $state): string => match ($state) {
+                        'new' => 'info',
                         'contacted' => 'warning',
                         'qualified' => 'primary',
                         'converted' => 'success',
-                        'lost'      => 'danger',
-                        default     => 'gray',
+                        'lost' => 'danger',
+                        default => 'gray',
                     }),
                 TextColumn::make('estimated_value')->label('Value')->money('USD')->sortable(),
                 TextColumn::make('assignee.name')->label('Assigned To')->toggleable(),
@@ -131,19 +131,19 @@ class LeadResource extends Resource
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'new'       => 'New',
+                        'new' => 'New',
                         'contacted' => 'Contacted',
                         'qualified' => 'Qualified',
                         'converted' => 'Converted',
-                        'lost'      => 'Lost',
+                        'lost' => 'Lost',
                     ]),
                 SelectFilter::make('source')
                     ->options([
-                        'website'  => 'Website',
+                        'website' => 'Website',
                         'referral' => 'Referral',
-                        'social'   => 'Social Media',
-                        'ads'      => 'Advertising',
-                        'other'    => 'Other',
+                        'social' => 'Social Media',
+                        'ads' => 'Advertising',
+                        'other' => 'Other',
                     ]),
             ])
             ->recordActions([
@@ -160,9 +160,9 @@ class LeadResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListLeads::route('/'),
+            'index' => ListLeads::route('/'),
             'create' => CreateLead::route('/create'),
-            'edit'   => EditLead::route('/{record}/edit'),
+            'edit' => EditLead::route('/{record}/edit'),
         ];
     }
 }

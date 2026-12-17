@@ -17,8 +17,7 @@ class SendInvoiceReminderAction
 
     public function __construct(
         private readonly AuditTrailService $auditTrailService,
-    ) {
-    }
+    ) {}
 
     public function execute(Invoice $invoice): void
     {
@@ -27,7 +26,7 @@ class SendInvoiceReminderAction
         if ($client === null || blank($client->email)) {
             Notification::make()
                 ->title('Aucun e-mail client')
-                ->body("Ce client n’a pas d’adresse e-mail enregistrée. Vérifiez sa fiche.")
+                ->body('Ce client n’a pas d’adresse e-mail enregistrée. Vérifiez sa fiche.')
                 ->warning()
                 ->send();
 
@@ -60,7 +59,7 @@ class SendInvoiceReminderAction
             return $dueDate->format('Y-m-d');
         }
 
-        if (!filled($dueDate)) {
+        if (! filled($dueDate)) {
             return null;
         }
 

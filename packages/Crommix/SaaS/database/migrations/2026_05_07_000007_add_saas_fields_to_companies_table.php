@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Adds SaaS and white-label columns to the companies table.
  */
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::table('companies', function (Blueprint $table) {

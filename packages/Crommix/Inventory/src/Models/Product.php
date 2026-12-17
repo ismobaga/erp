@@ -34,9 +34,9 @@ class Product extends Model implements HasTenantScope
     protected function casts(): array
     {
         return [
-            'cost_price'      => 'decimal:2',
-            'sale_price'      => 'decimal:2',
-            'is_active'       => 'boolean',
+            'cost_price' => 'decimal:2',
+            'sale_price' => 'decimal:2',
+            'is_active' => 'boolean',
             'track_inventory' => 'boolean',
         ];
     }

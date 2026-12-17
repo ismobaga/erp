@@ -51,11 +51,11 @@ class WhatsappTemplateResource extends Resource
                 Select::make('type')
                     ->label('Type')
                     ->options([
-                        'invoice'   => 'Facture',
-                        'quote'     => 'Devis',
-                        'reminder'  => 'Rappel',
-                        'dunning'   => 'Relance (dunning)',
-                        'custom'    => 'Personnalisé',
+                        'invoice' => 'Facture',
+                        'quote' => 'Devis',
+                        'reminder' => 'Rappel',
+                        'dunning' => 'Relance (dunning)',
+                        'custom' => 'Personnalisé',
                     ])
                     ->required()
                     ->default('custom'),
@@ -101,11 +101,11 @@ class WhatsappTemplateResource extends Resource
             ->filters([
                 SelectFilter::make('type')
                     ->options([
-                        'invoice'  => 'Facture',
-                        'quote'    => 'Devis',
+                        'invoice' => 'Facture',
+                        'quote' => 'Devis',
                         'reminder' => 'Rappel',
-                        'dunning'  => 'Relance',
-                        'custom'   => 'Personnalisé',
+                        'dunning' => 'Relance',
+                        'custom' => 'Personnalisé',
                     ])
                     ->label('Type'),
             ])
@@ -119,9 +119,9 @@ class WhatsappTemplateResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListWhatsappTemplates::route('/'),
+            'index' => ListWhatsappTemplates::route('/'),
             'create' => CreateWhatsappTemplate::route('/create'),
-            'edit'   => EditWhatsappTemplate::route('/{record}/edit'),
+            'edit' => EditWhatsappTemplate::route('/{record}/edit'),
         ];
     }
 }

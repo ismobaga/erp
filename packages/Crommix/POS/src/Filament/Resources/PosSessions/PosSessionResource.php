@@ -7,7 +7,6 @@ use Crommix\POS\Filament\Resources\PosSessions\Pages\ListPosSessions;
 use Crommix\POS\Models\PosSession;
 use Crommix\POS\Services\PosService;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;

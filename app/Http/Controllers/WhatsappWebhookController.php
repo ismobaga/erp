@@ -18,7 +18,7 @@ class WhatsappWebhookController extends Controller
     public function __invoke(Request $request, WhatsappWebhookProcessor $processor): JsonResponse
     {
         // Optional HMAC / shared-secret verification.
-        if (!$this->verifySignature($request)) {
+        if (! $this->verifySignature($request)) {
             Log::warning('WhatsApp webhook rejected: invalid secret.', [
                 'ip' => $request->ip(),
             ]);

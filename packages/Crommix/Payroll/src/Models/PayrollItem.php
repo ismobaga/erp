@@ -25,9 +25,9 @@ class PayrollItem extends Model
     {
         return [
             'gross_salary' => 'decimal:2',
-            'deductions'   => 'decimal:2',
-            'bonuses'      => 'decimal:2',
-            'net_salary'   => 'decimal:2',
+            'deductions' => 'decimal:2',
+            'bonuses' => 'decimal:2',
+            'net_salary' => 'decimal:2',
         ];
     }
 

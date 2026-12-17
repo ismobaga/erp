@@ -16,7 +16,7 @@ class ViewContactRequest extends ViewRecord
 
     public function getTitle(): string|Htmlable
     {
-        return 'Demande de ' . $this->record->name;
+        return 'Demande de '.$this->record->name;
     }
 
     public function mount(int|string $record): void

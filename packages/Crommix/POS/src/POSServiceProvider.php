@@ -27,9 +27,9 @@ class POSServiceProvider extends ServiceProvider implements ModuleContract
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/pos.php', 'pos');
+        $this->mergeConfigFrom(__DIR__.'/../config/pos.php', 'pos');
 
-        if (!static::isEnabled()) {
+        if (! static::isEnabled()) {
             return;
         }
 
@@ -44,14 +44,14 @@ class POSServiceProvider extends ServiceProvider implements ModuleContract
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/../config/pos.php' => config_path('pos.php'),
+            __DIR__.'/../config/pos.php' => config_path('pos.php'),
         ], 'pos-config');
 
-        if (!static::isEnabled()) {
+        if (! static::isEnabled()) {
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
     }
 }

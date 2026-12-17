@@ -15,7 +15,7 @@ class PayrollService
     /**
      * Create a new payroll run for the given month.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function createRun(array $data): PayrollRun
     {
@@ -34,12 +34,12 @@ class PayrollService
 
             PayrollItem::create([
                 'payroll_run_id' => $run->id,
-                'employee_id'    => $employee->id,
-                'gross_salary'   => $gross,
-                'deductions'     => 0,
-                'bonuses'        => 0,
-                'net_salary'     => $gross,
-                'status'         => 'pending',
+                'employee_id' => $employee->id,
+                'gross_salary' => $gross,
+                'deductions' => 0,
+                'bonuses' => 0,
+                'net_salary' => $gross,
+                'status' => 'pending',
             ]);
         }
 
@@ -56,9 +56,9 @@ class PayrollService
         $items = $run->items;
 
         $run->update([
-            'total_gross'      => $items->sum('gross_salary'),
+            'total_gross' => $items->sum('gross_salary'),
             'total_deductions' => $items->sum('deductions'),
-            'total_net'        => $items->sum('net_salary'),
+            'total_net' => $items->sum('net_salary'),
         ]);
     }
 
@@ -71,7 +71,7 @@ class PayrollService
     {
         return DB::transaction(function () use ($run, $userId): PayrollRun {
             $run->update([
-                'status'       => 'completed',
+                'status' => 'completed',
                 'processed_by' => $userId,
                 'processed_at' => now(),
             ]);
@@ -80,7 +80,7 @@ class PayrollService
 
             $this->ledger->postPayrollRun(
                 date: now()->toDateString(),
-                reference: $run->reference ?: ('PAY-RUN-' . $run->id . ($run->period_month ? ' (' . $run->period_month . ')' : '')),
+                reference: $run->reference ?: ('PAY-RUN-'.$run->id.($run->period_month ? ' ('.$run->period_month.')' : '')),
                 sourceId: $run->id,
                 gross: (float) $run->total_gross,
                 deductions: (float) $run->total_deductions,

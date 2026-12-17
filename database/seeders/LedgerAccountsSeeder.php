@@ -45,11 +45,6 @@ class LedgerAccountsSeeder extends Seeder
 
         $companyId = app('currentCompany')->id;
 
-
-
-
-
-
         // First pass: upsert all accounts without parent linkage
         foreach ($accounts as $data) {
             LedgerAccount::updateOrCreate(

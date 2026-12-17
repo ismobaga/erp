@@ -10,7 +10,7 @@ class CRMService
     /**
      * Create a new lead.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function createLead(array $data): Lead
     {
@@ -23,18 +23,18 @@ class CRMService
     public function convertLead(Lead $lead): Contact
     {
         $contact = Contact::create([
-            'company_id'   => $lead->company_id,
-            'lead_id'      => $lead->id,
-            'first_name'   => $lead->first_name,
-            'last_name'    => $lead->last_name,
-            'email'        => $lead->email,
-            'phone'        => $lead->phone,
+            'company_id' => $lead->company_id,
+            'lead_id' => $lead->id,
+            'first_name' => $lead->first_name,
+            'last_name' => $lead->last_name,
+            'email' => $lead->email,
+            'phone' => $lead->phone,
             'company_name' => $lead->company_name,
-            'assigned_to'  => $lead->assigned_to,
+            'assigned_to' => $lead->assigned_to,
         ]);
 
         $lead->update([
-            'status'       => 'converted',
+            'status' => 'converted',
             'converted_at' => now(),
         ]);
 
@@ -44,7 +44,7 @@ class CRMService
     /**
      * Update a lead.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function updateLead(Lead $lead, array $data): Lead
     {

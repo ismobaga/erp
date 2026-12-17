@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\ReportExportService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -85,7 +86,7 @@ class DurableSchedulingTest extends TestCase
 
     public function test_run_due_scheduled_exports_dispatches_jobs(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         ReportSchedule::create([
             'description' => 'Due schedule',
@@ -107,7 +108,7 @@ class DurableSchedulingTest extends TestCase
         $count = $service->runDueScheduledExports();
 
         $this->assertSame(1, $count);
-        \Illuminate\Support\Facades\Queue::assertPushed(GenerateScheduledReportJob::class, 1);
+        Queue::assertPushed(GenerateScheduledReportJob::class, 1);
     }
 
     public function test_report_schedule_next_run_advances_by_frequency(): void
@@ -140,7 +141,7 @@ class DurableSchedulingTest extends TestCase
 
     public function test_due_schedule_is_claimed_only_once_before_dispatch(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $schedule = ReportSchedule::create([
             'description' => 'Claim once schedule',
@@ -155,7 +156,7 @@ class DurableSchedulingTest extends TestCase
         $this->assertSame(1, $service->runDueScheduledExports());
         $this->assertSame(0, $service->runDueScheduledExports());
         $this->assertSame('processing', $schedule->fresh()->status);
-        \Illuminate\Support\Facades\Queue::assertPushed(GenerateScheduledReportJob::class, 1);
+        Queue::assertPushed(GenerateScheduledReportJob::class, 1);
     }
 
     public function test_failed_scheduled_job_releases_schedule_back_to_active(): void

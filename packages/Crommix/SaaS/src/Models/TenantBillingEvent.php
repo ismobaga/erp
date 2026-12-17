@@ -9,15 +9,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Immutable audit record of every SaaS billing event for a tenant.
  *
- * @property int         $id
- * @property int         $company_id
- * @property int|null    $plan_id
- * @property string      $event_type
- * @property float       $amount
- * @property string      $currency
- * @property string      $status
+ * @property int $id
+ * @property int $company_id
+ * @property int|null $plan_id
+ * @property string $event_type
+ * @property float $amount
+ * @property string $currency
+ * @property string $status
  * @property string|null $external_reference
- * @property array|null  $metadata
+ * @property array|null $metadata
  */
 class TenantBillingEvent extends Model
 {
@@ -37,7 +37,7 @@ class TenantBillingEvent extends Model
     protected function casts(): array
     {
         return [
-            'amount'   => 'decimal:2',
+            'amount' => 'decimal:2',
             'metadata' => 'array',
         ];
     }

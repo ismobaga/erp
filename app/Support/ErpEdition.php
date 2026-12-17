@@ -51,7 +51,7 @@ class ErpEdition
         $profileModules = (array) config("erp.edition.profiles.{$edition}.enabled_modules", []);
 
         if ($profileModules !== []) {
-            return array_values(array_unique(array_map(static fn(string $module): string => trim(strtolower($module)), $profileModules)));
+            return array_values(array_unique(array_map(static fn (string $module): string => trim(strtolower($module)), $profileModules)));
         }
 
         return ['*'];

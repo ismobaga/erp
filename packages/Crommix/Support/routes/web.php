@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-if (!config('support.enabled', true)) {
+if (! config('support.enabled', true)) {
     return;
 }
 

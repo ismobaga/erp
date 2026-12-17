@@ -46,7 +46,7 @@ class InvoicePdfController extends Controller
         if ($request->boolean('download')) {
             return $pdf
                 ->make('invoices.pdf', $viewData)
-                ->download($invoice->invoice_number . '.pdf');
+                ->download($invoice->invoice_number.'.pdf');
         }
 
         return response()->view('invoices.pdf', $viewData);

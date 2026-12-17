@@ -5,12 +5,12 @@ use App\Providers\Filament\AdminPanelProvider;
 use App\Providers\Filament\SuperAdminPanelProvider;
 use Crommix\Blog\BlogServiceProvider;
 use Crommix\Core\CoreServiceProvider;
-use Crommix\HR\HRServiceProvider;
-use Crommix\Payroll\PayrollServiceProvider;
 use Crommix\CRM\CRMServiceProvider;
+use Crommix\HR\HRServiceProvider;
 use Crommix\Inventory\InventoryServiceProvider;
-use Crommix\Procurement\ProcurementServiceProvider;
+use Crommix\Payroll\PayrollServiceProvider;
 use Crommix\POS\POSServiceProvider;
+use Crommix\Procurement\ProcurementServiceProvider;
 use Crommix\SaaS\SaaSServiceProvider;
 use Crommix\Support\SupportServiceProvider;
 

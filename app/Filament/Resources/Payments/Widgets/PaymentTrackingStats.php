@@ -20,14 +20,14 @@ class PaymentTrackingStats extends StatsOverviewWidget
     protected function getStats(): array
     {
         try {
-            if (!Schema::hasTable('payments')) {
+            if (! Schema::hasTable('payments')) {
                 return $this->placeholderStats();
             }
 
             $totalReceived = (float) Payment::query()->sum('amount');
             $bankTransfers = (float) Payment::query()->whereIn('payment_method', ['bank_transfer', 'bank transfer'])->sum('amount');
             $pendingReconciliation = Payment::query()->whereNull('invoice_id')->count();
-            $flagged = Payment::query()->where(fn($query) => $query->whereNull('reference')->orWhere('reference', ''))->count();
+            $flagged = Payment::query()->where(fn ($query) => $query->whereNull('reference')->orWhere('reference', ''))->count();
 
             return [
                 Stat::make('Total encaissé', $this->money($totalReceived))
@@ -37,15 +37,15 @@ class PaymentTrackingStats extends StatsOverviewWidget
                 Stat::make('Rapprochements en attente', number_format($pendingReconciliation))
                     ->description('Transactions à affecter à une facture')
                     ->color('warning')
-                    ->chart($this->countTrend('payments', 'payment_date', fn($query) => $query->whereNull('invoice_id'))),
+                    ->chart($this->countTrend('payments', 'payment_date', fn ($query) => $query->whereNull('invoice_id'))),
                 Stat::make('Virements bancaires', $this->money($bankTransfers))
                     ->description('Règlements reçus par virement')
                     ->color('success')
-                    ->chart($this->sumTrend('payments', 'payment_date', 'amount', fn($query) => $query->whereIn('payment_method', ['bank_transfer', 'bank transfer']))),
+                    ->chart($this->sumTrend('payments', 'payment_date', 'amount', fn ($query) => $query->whereIn('payment_method', ['bank_transfer', 'bank transfer']))),
                 Stat::make('Éléments signalés', number_format($flagged))
                     ->description('Entrées demandant une vérification')
                     ->color('danger')
-                    ->chart($this->countTrend('payments', 'payment_date', fn($query) => $query->where(fn($nested) => $nested->whereNull('reference')->orWhere('reference', '')))),
+                    ->chart($this->countTrend('payments', 'payment_date', fn ($query) => $query->where(fn ($nested) => $nested->whereNull('reference')->orWhere('reference', '')))),
             ];
         } catch (Throwable) {
             return $this->placeholderStats();
@@ -54,12 +54,12 @@ class PaymentTrackingStats extends StatsOverviewWidget
 
     protected function money(float $amount): string
     {
-        return 'FCFA ' . number_format($amount, 0, '.', ' ');
+        return 'FCFA '.number_format($amount, 0, '.', ' ');
     }
 
     protected function countTrend(string $table, string $dateColumn, ?callable $scope = null): array
     {
-        if (!Schema::hasTable($table)) {
+        if (! Schema::hasTable($table)) {
             return array_fill(0, 7, 0);
         }
 
@@ -80,7 +80,7 @@ class PaymentTrackingStats extends StatsOverviewWidget
 
     protected function sumTrend(string $table, string $dateColumn, string $amountColumn, ?callable $scope = null): array
     {
-        if (!Schema::hasTable($table)) {
+        if (! Schema::hasTable($table)) {
             return array_fill(0, 7, 0);
         }
 

@@ -3,8 +3,8 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Company;
+use App\Models\User;
 use Filament\Widgets\Widget;
-use Illuminate\Contracts\View\View;
 
 /**
  * Renders a company switcher in the Filament navigation bar.
@@ -26,7 +26,7 @@ class CompanySwitcher extends Widget
 
     public function mount(): void
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = auth()->user();
 
         if ($user === null) {
@@ -39,7 +39,7 @@ class CompanySwitcher extends Widget
 
     public function switchTo(int $companyId): void
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = auth()->user();
 
         if ($user === null) {

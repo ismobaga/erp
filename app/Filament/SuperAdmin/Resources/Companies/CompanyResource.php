@@ -101,7 +101,7 @@ class CompanyResource extends Resource
                             ]),
 
                         Section::make('Édition de l\'application')
-                            ->description('Sélectionnez l\'édition ERP pour cette société. Laissez vide pour hériter de la valeur serveur (' . config('erp.edition.active', 'full') . ').')
+                            ->description('Sélectionnez l\'édition ERP pour cette société. Laissez vide pour hériter de la valeur serveur ('.config('erp.edition.active', 'full').').')
                             ->extraAttributes(['class' => 'ledger-pillar ledger-pillar-primary'])
                             ->columnSpanFull()
                             ->schema([
@@ -112,7 +112,7 @@ class CompanyResource extends Resource
                                         'growing' => 'Growing — Modules intermédiaires',
                                         'full' => 'Full — Tous les modules',
                                     ])
-                                    ->placeholder('Défaut serveur (' . config('erp.edition.active', 'full') . ')')
+                                    ->placeholder('Défaut serveur ('.config('erp.edition.active', 'full').')')
                                     ->native(false)
                                     ->nullable()
                                     ->live()
@@ -189,13 +189,13 @@ class CompanyResource extends Resource
                 TextColumn::make('edition')
                     ->label('Édition')
                     ->badge()
-                    ->color(fn(?string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                         'simple' => 'gray',
                         'growing' => 'warning',
                         'full' => 'success',
                         default => 'info',
                     })
-                    ->formatStateUsing(fn(?string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'simple' => 'Simple',
                         'growing' => 'Growing',
                         'full' => 'Full',

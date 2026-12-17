@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Project;
 use App\Models\Quote;
+use App\Models\User;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -47,7 +48,7 @@ class LedgerOverview extends Widget
 
     protected function getEntries(): array
     {
-        if (!$this->hasTables(['invoices', 'quotes', 'payments', 'expenses'])) {
+        if (! $this->hasTables(['invoices', 'quotes', 'payments', 'expenses'])) {
             return $this->placeholderEntries();
         }
 
@@ -58,7 +59,7 @@ class LedgerOverview extends Widget
                     ->latest()
                     ->take(4)
                     ->get()
-                    ->map(fn(Invoice $invoice): array => [
+                    ->map(fn (Invoice $invoice): array => [
                         'reference' => $invoice->invoice_number,
                         'entity' => $invoice->client?->company_name ?: $invoice->client?->contact_name ?: __('erp.common.account_client'),
                         'meta' => optional($invoice->issue_date)->format('M d, Y') ?? 'Invoice issued',
@@ -80,7 +81,7 @@ class LedgerOverview extends Widget
                     ->latest()
                     ->take(3)
                     ->get()
-                    ->map(fn(Quote $quote): array => [
+                    ->map(fn (Quote $quote): array => [
                         'reference' => $quote->quote_number,
                         'entity' => $quote->client?->company_name ?: $quote->client?->contact_name ?: __('erp.common.account_client'),
                         'meta' => optional($quote->issue_date)->format('M d, Y') ?? 'Proposal prepared',
@@ -102,8 +103,8 @@ class LedgerOverview extends Widget
                     ->latest()
                     ->take(3)
                     ->get()
-                    ->map(fn(Payment $payment): array => [
-                        'reference' => $payment->reference ?: ('PAY-' . $payment->getKey()),
+                    ->map(fn (Payment $payment): array => [
+                        'reference' => $payment->reference ?: ('PAY-'.$payment->getKey()),
                         'entity' => $payment->client?->company_name ?: $payment->client?->contact_name ?: __('erp.common.account_client'),
                         'meta' => optional($payment->payment_date)->format('M d, Y') ?? 'Payment recorded',
                         'category' => __('erp.common.payment'),
@@ -123,8 +124,8 @@ class LedgerOverview extends Widget
                     ->latest()
                     ->take(2)
                     ->get()
-                    ->map(fn(Expense $expense): array => [
-                        'reference' => $expense->reference ?: ('EXP-' . $expense->getKey()),
+                    ->map(fn (Expense $expense): array => [
+                        'reference' => $expense->reference ?: ('EXP-'.$expense->getKey()),
                         'entity' => $expense->vendor ?: $expense->title,
                         'meta' => optional($expense->expense_date)->format('M d, Y') ?? 'Expense booked',
                         'category' => __('erp.common.expense'),
@@ -154,7 +155,7 @@ class LedgerOverview extends Widget
 
     protected function getMilestones(): array
     {
-        if (!$this->hasTables(['projects'])) {
+        if (! $this->hasTables(['projects'])) {
             return $this->placeholderMilestones();
         }
 
@@ -187,7 +188,7 @@ class LedgerOverview extends Widget
 
     protected function getHealth(): array
     {
-        if (!$this->hasTables(['clients', 'invoices', 'payments'])) {
+        if (! $this->hasTables(['clients', 'invoices', 'payments'])) {
             return $this->placeholderHealth();
         }
 
@@ -198,12 +199,12 @@ class LedgerOverview extends Widget
         $clientCount = max(Client::query()->count(), 1);
         $engagement = (int) round(($activeClients / $clientCount) * 100);
         $overdue = Invoice::query()->where('status', 'overdue')->count();
-        $users = Schema::hasTable('users') ? \App\Models\User::query()->count() : 0;
+        $users = Schema::hasTable('users') ? User::query()->count() : 0;
 
         return [
             [
                 'label' => __('erp.dashboard.health_collection_rate'),
-                'value' => $collectionRate . '%',
+                'value' => $collectionRate.'%',
                 'note' => __('erp.dashboard.health_collection_rate_note'),
                 'progress' => $collectionRate,
                 'color' => '#8df5e4',
@@ -234,7 +235,7 @@ class LedgerOverview extends Widget
 
     protected function getProjectBoard(): array
     {
-        if (!$this->hasTables(['projects'])) {
+        if (! $this->hasTables(['projects'])) {
             return $this->placeholderBoard();
         }
 
@@ -275,10 +276,10 @@ class LedgerOverview extends Widget
                     ->whereIn('status', $column['statuses'])
                     ->latest()
                     ->get()
-                    ->sortBy(fn(Project $project) => $project->due_date?->timestamp ?? PHP_INT_MAX)
+                    ->sortBy(fn (Project $project) => $project->due_date?->timestamp ?? PHP_INT_MAX)
                     ->take(4)
                     ->values()
-                    ->map(fn(Project $project): array => $this->transformProject($project, $column['accent'], $column['key']))
+                    ->map(fn (Project $project): array => $this->transformProject($project, $column['accent'], $column['key']))
                     ->all();
 
                 return [
@@ -314,7 +315,7 @@ class LedgerOverview extends Widget
 
         return [
             'category' => $category,
-            'reference' => 'CMX-' . str_pad((string) $project->getKey(), 3, '0', STR_PAD_LEFT),
+            'reference' => 'CMX-'.str_pad((string) $project->getKey(), 3, '0', STR_PAD_LEFT),
             'title' => $project->name,
             'client' => $client,
             'description' => str($project->description ?: __('erp.resources.project.in_progress_hint'))->limit(82)->toString(),
@@ -330,7 +331,7 @@ class LedgerOverview extends Widget
 
     protected function getBoardSummary(): array
     {
-        if (!$this->hasTables(['projects'])) {
+        if (! $this->hasTables(['projects'])) {
             return $this->placeholderBoardSummary();
         }
 
@@ -388,7 +389,7 @@ class LedgerOverview extends Widget
 
     protected function getTeam(): array
     {
-        if (!$this->hasTables(['projects'])) {
+        if (! $this->hasTables(['projects'])) {
             return $this->placeholderTeam();
         }
 
@@ -423,7 +424,7 @@ class LedgerOverview extends Widget
             ->explode(' ')
             ->filter()
             ->take(2)
-            ->map(fn(string $part): string => strtoupper(substr($part, 0, 1)))
+            ->map(fn (string $part): string => strtoupper(substr($part, 0, 1)))
             ->implode('');
     }
 
@@ -469,7 +470,7 @@ class LedgerOverview extends Widget
     protected function hasTables(array $tables): bool
     {
         foreach ($tables as $table) {
-            if (!Schema::hasTable($table)) {
+            if (! Schema::hasTable($table)) {
                 return false;
             }
         }
@@ -479,7 +480,7 @@ class LedgerOverview extends Widget
 
     protected function money(float $amount): string
     {
-        return 'FCFA ' . number_format($amount, 0, '.', ' ');
+        return 'FCFA '.number_format($amount, 0, '.', ' ');
     }
 
     protected function placeholderEntries(): array

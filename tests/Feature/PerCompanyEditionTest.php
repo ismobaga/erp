@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
 use App\Support\ErpEdition;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -32,7 +33,7 @@ class PerCompanyEditionTest extends TestCase
         $this->assertSame('growing', ErpEdition::current());
     }
 
-    public function test_isSimple_returns_false_when_company_overrides_to_full(): void
+    public function test_is_simple_returns_false_when_company_overrides_to_full(): void
     {
         config(['erp.edition.active' => 'simple']);
 
@@ -43,7 +44,7 @@ class PerCompanyEditionTest extends TestCase
         $this->assertFalse(ErpEdition::isSimple());
     }
 
-    public function test_isSimple_returns_true_when_company_overrides_to_simple(): void
+    public function test_is_simple_returns_true_when_company_overrides_to_simple(): void
     {
         config(['erp.edition.active' => 'full']);
 
@@ -64,7 +65,7 @@ class PerCompanyEditionTest extends TestCase
         $this->assertSame('simple', ErpEdition::current());
 
         $companyB = $this->setUpCompany(
-            \App\Models\Company::create(['name' => 'Company B', 'currency' => 'FCFA', 'is_active' => true])
+            Company::create(['name' => 'Company B', 'currency' => 'FCFA', 'is_active' => true])
         );
         $companyB->update(['edition' => 'growing']);
         app()->instance('currentCompany', $companyB->fresh());

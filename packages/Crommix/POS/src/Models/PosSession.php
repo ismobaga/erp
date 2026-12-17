@@ -35,9 +35,9 @@ class PosSession extends Model implements HasTenantScope
         return [
             'opening_float' => 'decimal:2',
             'closing_float' => 'decimal:2',
-            'total_sales'   => 'decimal:2',
-            'opened_at'     => 'datetime',
-            'closed_at'     => 'datetime',
+            'total_sales' => 'decimal:2',
+            'opened_at' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 

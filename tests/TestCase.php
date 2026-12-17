@@ -39,8 +39,8 @@ abstract class TestCase extends BaseTestCase
     protected function setUpCompany(?Company $company = null): Company
     {
         $company ??= Company::create([
-            'name'      => 'Test Company',
-            'currency'  => 'FCFA',
+            'name' => 'Test Company',
+            'currency' => 'FCFA',
             'is_active' => true,
         ]);
 

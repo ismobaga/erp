@@ -3,10 +3,10 @@
 namespace Crommix\POS\Filament\Resources\PosOrders;
 
 use BackedEnum;
+use Crommix\Inventory\Models\Product;
 use Crommix\POS\Filament\Resources\PosOrders\Pages\CreatePosOrder;
 use Crommix\POS\Filament\Resources\PosOrders\Pages\EditPosOrder;
 use Crommix\POS\Filament\Resources\PosOrders\Pages\ListPosOrders;
-use Crommix\Inventory\Models\Product;
 use Crommix\POS\Models\PosOrder;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -60,10 +60,10 @@ class PosOrderResource extends Resource
             Select::make('payment_method')
                 ->label('Payment Method')
                 ->options([
-                    'cash'   => 'Cash',
-                    'card'   => 'Card',
+                    'cash' => 'Cash',
+                    'card' => 'Card',
                     'mobile' => 'Mobile Payment',
-                    'other'  => 'Other',
+                    'other' => 'Other',
                 ])
                 ->native(false)
                 ->default('cash')
@@ -135,30 +135,30 @@ class PosOrderResource extends Resource
                 TextColumn::make('total_amount')->label('Total')->money('USD')->sortable(),
                 TextColumn::make('status')->label('Status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'completed' => 'success',
-                        'pending'   => 'warning',
-                        'refunded'  => 'info',
+                        'pending' => 'warning',
+                        'refunded' => 'info',
                         'cancelled' => 'danger',
-                        default     => 'gray',
+                        default => 'gray',
                     }),
                 TextColumn::make('created_at')->label('Date')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'pending'   => 'Pending',
+                        'pending' => 'Pending',
                         'completed' => 'Completed',
-                        'refunded'  => 'Refunded',
+                        'refunded' => 'Refunded',
                         'cancelled' => 'Cancelled',
                     ]),
                 SelectFilter::make('payment_method')
                     ->label('Payment Method')
                     ->options([
-                        'cash'   => 'Cash',
-                        'card'   => 'Card',
+                        'cash' => 'Cash',
+                        'card' => 'Card',
                         'mobile' => 'Mobile Payment',
-                        'other'  => 'Other',
+                        'other' => 'Other',
                     ]),
             ])
             ->recordActions([
@@ -179,9 +179,9 @@ class PosOrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListPosOrders::route('/'),
+            'index' => ListPosOrders::route('/'),
             'create' => CreatePosOrder::route('/create'),
-            'edit'   => EditPosOrder::route('/{record}/edit'),
+            'edit' => EditPosOrder::route('/{record}/edit'),
         ];
     }
 }

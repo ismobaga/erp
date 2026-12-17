@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +72,7 @@ return new class extends Migration
         $rows = [];
 
         foreach ($assignments as $assignment) {
-            $isUser = $assignment->model_type === \App\Models\User::class;
+            $isUser = $assignment->model_type === User::class;
             $isSuperAdmin = in_array((int) $assignment->role_id, array_map('intval', $superAdminRoleIds), true);
 
             $companyIds = ($isUser && ! $isSuperAdmin)
@@ -120,7 +121,7 @@ return new class extends Migration
         $permissionRows = [];
 
         foreach ($directPermissions as $assignment) {
-            $companyIds = $assignment->model_type === \App\Models\User::class
+            $companyIds = $assignment->model_type === User::class
                 ? ($companiesByUser[$assignment->model_id] ?? [])
                 : [];
 

@@ -2,8 +2,6 @@
 
 namespace App\ValueObjects;
 
-use InvalidArgumentException;
-
 /**
  * Immutable monetary value object backed by BCMath string arithmetic.
  *
@@ -130,6 +128,6 @@ final class Money
      */
     public function format(string $currency = 'FCFA'): string
     {
-        return $currency . ' ' . number_format((float) $this->amount, self::SCALE, '.', ' ');
+        return $currency.' '.number_format((float) $this->amount, self::SCALE, '.', ' ');
     }
 }

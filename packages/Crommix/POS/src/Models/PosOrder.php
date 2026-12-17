@@ -34,12 +34,12 @@ class PosOrder extends Model implements HasTenantScope
     protected function casts(): array
     {
         return [
-            'subtotal'        => 'decimal:2',
-            'tax_amount'      => 'decimal:2',
+            'subtotal' => 'decimal:2',
+            'tax_amount' => 'decimal:2',
             'discount_amount' => 'decimal:2',
-            'total_amount'    => 'decimal:2',
-            'amount_paid'     => 'decimal:2',
-            'change_given'    => 'decimal:2',
+            'total_amount' => 'decimal:2',
+            'amount_paid' => 'decimal:2',
+            'change_given' => 'decimal:2',
         ];
     }
 

@@ -31,7 +31,7 @@ class ProjectDetailsPageTest extends TestCase
     {
         [$user, $project] = $this->makeProjectContext();
 
-        $response = $this->actingAs($user)->get('/admin/projects/' . $project->id . '/details');
+        $response = $this->actingAs($user)->get('/admin/projects/'.$project->id.'/details');
 
         $response->assertOk();
         $response->assertSeeText('Expansion Phoenix');
@@ -100,7 +100,7 @@ class ProjectDetailsPageTest extends TestCase
             'uploaded_by' => $user->id,
         ]);
 
-        $response = $this->actingAs($user)->get('/admin/projects/' . $project->id . '/details');
+        $response = $this->actingAs($user)->get('/admin/projects/'.$project->id.'/details');
 
         $response->assertOk();
         $response->assertSeeText('Documents');

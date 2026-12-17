@@ -26,8 +26,8 @@ class PhoneFormatter
             return '';
         }
 
-        if (!str_starts_with($phone, $defaultCountryCode) && \strlen($phone) <= 8) {
-            $phone = $defaultCountryCode . $phone;
+        if (! str_starts_with($phone, $defaultCountryCode) && \strlen($phone) <= 8) {
+            $phone = $defaultCountryCode.$phone;
         }
 
         return $phone;
@@ -35,7 +35,7 @@ class PhoneFormatter
 
     public static function toWhatsappJid(string $phone, string $defaultCountryCode = self::DEFAULT_COUNTRY_CODE): string
     {
-        return static::normalize($phone, $defaultCountryCode) . '@s.whatsapp.net';
+        return static::normalize($phone, $defaultCountryCode).'@s.whatsapp.net';
     }
 
     /**
@@ -45,9 +45,9 @@ class PhoneFormatter
     public static function stripNonDigitsSql(string $driver): ?string
     {
         return match ($driver) {
-            'pgsql'            => "regexp_replace(coalesce(phone, ''), '\\D+', '', 'g')",
+            'pgsql' => "regexp_replace(coalesce(phone, ''), '\\D+', '', 'g')",
             'mysql', 'mariadb' => "REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '')",
-            default            => null,
+            default => null,
         };
     }
 }

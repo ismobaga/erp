@@ -22,11 +22,17 @@ class InvoiceSentMail extends Mailable
     }
 
     public string $companyName;
+
     public string $companyEmail;
+
     public string $invoiceNumber;
+
     public string $formattedTotal;
+
     public string $formattedDueDate;
+
     public string $clientName;
+
     public ?string $portalUrl;
 
     public function __construct(public readonly Invoice $invoice, public readonly Company $company)
@@ -36,7 +42,7 @@ class InvoiceSentMail extends Mailable
         $this->companyName = $company->name ?? config('app.name', 'ERP');
         $this->companyEmail = $company->email ?? config('mail.from.address', 'noreply@erp.local');
         $this->invoiceNumber = $invoice->invoice_number;
-        $this->formattedTotal = 'FCFA ' . number_format((float) $invoice->total, 0, '.', ' ');
+        $this->formattedTotal = 'FCFA '.number_format((float) $invoice->total, 0, '.', ' ');
         $this->formattedDueDate = $invoice->due_date?->format('d/m/Y') ?? '—';
 
         $client = $invoice->client()->withoutGlobalScopes()->first();
@@ -85,23 +91,23 @@ class InvoiceSentMail extends Mailable
         $companyName = $this->company->name ?: config('app.name');
 
         $viewData = [
-            'invoice'     => $this->invoice,
-            'company'     => $this->company,
+            'invoice' => $this->invoice,
+            'company' => $this->company,
             'bankDetails' => [
-                'bank_name'      => $this->company->bank_name,
-                'account_name'   => $this->company->bank_account_name ?: ($this->company->legal_name ?: $companyName),
+                'bank_name' => $this->company->bank_name,
+                'account_name' => $this->company->bank_account_name ?: ($this->company->legal_name ?: $companyName),
                 'account_number' => $this->company->bank_account_number,
-                'swift_code'     => $this->company->bank_swift_code,
+                'swift_code' => $this->company->bank_swift_code,
             ],
             'logoDataUri' => $this->resolveLogoDataUri($this->company->logo_path),
-            'isDownload'  => true,
-            'compact'     => $pdfBuilder->shouldUseCompactForInvoice($this->invoice),
+            'isDownload' => true,
+            'compact' => $pdfBuilder->shouldUseCompactForInvoice($this->invoice),
         ];
 
         $pdfContent = $pdfBuilder->make('invoices.pdf', $viewData)->output();
 
         return [
-            Attachment::fromData(fn () => $pdfContent, $this->invoiceNumber . '.pdf')
+            Attachment::fromData(fn () => $pdfContent, $this->invoiceNumber.'.pdf')
                 ->withMime('application/pdf'),
         ];
     }

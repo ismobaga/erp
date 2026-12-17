@@ -13,13 +13,12 @@ use App\Http\Controllers\QuotePdfController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\ReportExportDownloadController;
 use App\Http\Controllers\WhatsappWebhookController;
-use App\Http\Middleware\SetCurrentCompany;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 // ── Public company / marketing pages ─────────────────────────────────────────
 Route::get('/', [CompanyPagesController::class, 'presentation'])->name('company.presentation');
-Route::get('/presentation', fn() => redirect()->route('company.presentation'));
+Route::get('/presentation', fn () => redirect()->route('company.presentation'));
 Route::get('/about', [CompanyPagesController::class, 'about'])->name('company.about');
 Route::get('/services', [CompanyPagesController::class, 'services'])->name('company.services');
 Route::get('/solutions', [CompanyPagesController::class, 'solutions'])->name('company.solutions');

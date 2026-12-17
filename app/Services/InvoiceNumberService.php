@@ -9,8 +9,7 @@ class InvoiceNumberService
 {
     public function __construct(
         private readonly SequenceService $sequences,
-    ) {
-    }
+    ) {}
 
     public function generate(CarbonInterface|string|null $issueDate = null): string
     {
@@ -26,8 +25,8 @@ class InvoiceNumberService
     /**
      * Generate an invoice number for a specific company.
      *
-     * @param CarbonInterface|string|null $issueDate Date for the invoice (affects period-based numbering).
-     * @param int|null $companyId Company to scope the sequence to. Required if currentCompany is not bound.
+     * @param  CarbonInterface|string|null  $issueDate  Date for the invoice (affects period-based numbering).
+     * @param  int|null  $companyId  Company to scope the sequence to. Required if currentCompany is not bound.
      */
     public function generateForCompany(CarbonInterface|string|null $issueDate = null, ?int $companyId = null): string
     {
@@ -54,11 +53,11 @@ class InvoiceNumberService
         }
 
         $base = collect($segments)
-            ->filter(fn(?string $segment): bool => filled($segment))
+            ->filter(fn (?string $segment): bool => filled($segment))
             ->implode($separator);
 
         $seq = $this->sequences->next('invoice', $period, $companyId);
 
-        return $base . $separator . str_pad((string) $seq, $padding, '0', STR_PAD_LEFT);
+        return $base.$separator.str_pad((string) $seq, $padding, '0', STR_PAD_LEFT);
     }
 }

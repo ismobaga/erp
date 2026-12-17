@@ -25,7 +25,9 @@ class ViewProjectDetails extends ViewRecord
     protected string $view = 'filament.resources.projects.pages.view-project-details';
 
     public ?string $internalNote = '';
+
     public ?string $noteDate = null;
+
     public ?int $noteUserId = null;
 
     public function getTitle(): string|Htmlable
@@ -95,7 +97,7 @@ class ViewProjectDetails extends ViewRecord
         return User::query()
             ->orderBy('name')
             ->get(['id', 'name'])
-            ->map(fn(User $u): array => ['id' => $u->getKey(), 'name' => $u->name])
+            ->map(fn (User $u): array => ['id' => $u->getKey(), 'name' => $u->name])
             ->all();
     }
 
@@ -190,9 +192,9 @@ class ViewProjectDetails extends ViewRecord
             ->latest()
             ->take(4)
             ->get()
-            ->map(fn(Attachment $attachment): array => [
+            ->map(fn (Attachment $attachment): array => [
                 'name' => $attachment->file_name,
-                'meta' => $attachment->humanSize() . ' • ' . ($attachment->created_at?->translatedFormat('d M Y') ?? '—'),
+                'meta' => $attachment->humanSize().' • '.($attachment->created_at?->translatedFormat('d M Y') ?? '—'),
                 'downloadUrl' => URL::temporarySignedRoute(
                     'attachments.download',
                     now()->addMinutes((int) config('erp.documents.download_url_ttl_minutes', 30)),
@@ -207,7 +209,7 @@ class ViewProjectDetails extends ViewRecord
         /** @var Project $project */
         $project = $this->getRecord();
 
-        if (!$project->client_id) {
+        if (! $project->client_id) {
             return [];
         }
 
@@ -217,7 +219,7 @@ class ViewProjectDetails extends ViewRecord
             ->latest('payment_date')
             ->take(3)
             ->get()
-            ->map(fn(Payment $payment): array => [
+            ->map(fn (Payment $payment): array => [
                 'label' => $payment->invoice?->invoice_number ?: 'Paiement libre',
                 'amount' => $this->formatMoney((float) $payment->amount),
                 'status' => strtoupper($payment->reconciliationState() === 'completed' ? 'payée' : 'en attente'),
@@ -234,7 +236,7 @@ class ViewProjectDetails extends ViewRecord
         /** @var Project $project */
         $project = $this->getRecord();
 
-        if (!$project->client_id) {
+        if (! $project->client_id) {
             return [];
         }
 
@@ -243,11 +245,11 @@ class ViewProjectDetails extends ViewRecord
             ->latest('issue_date')
             ->take(3)
             ->get()
-            ->map(fn(Invoice $invoice): array => [
+            ->map(fn (Invoice $invoice): array => [
                 'number' => $invoice->invoice_number,
                 'total' => $this->formatMoney((float) $invoice->total),
                 'status' => strtoupper(str_replace('_', ' ', $invoice->status)),
-                'meta' => 'Émise le ' . ($invoice->issue_date ? now()->parse((string) $invoice->issue_date)->format('d/m/Y') : '—'),
+                'meta' => 'Émise le '.($invoice->issue_date ? now()->parse((string) $invoice->issue_date)->format('d/m/Y') : '—'),
             ])
             ->all();
     }
@@ -257,7 +259,7 @@ class ViewProjectDetails extends ViewRecord
         /** @var Project $project */
         $project = $this->getRecord();
 
-        if (!$project->client_id) {
+        if (! $project->client_id) {
             return [];
         }
 
@@ -266,11 +268,11 @@ class ViewProjectDetails extends ViewRecord
             ->latest('issue_date')
             ->take(3)
             ->get()
-            ->map(fn(Quote $quote): array => [
+            ->map(fn (Quote $quote): array => [
                 'number' => $quote->quote_number,
                 'total' => $this->formatMoney((float) $quote->total),
                 'status' => strtoupper($quote->status),
-                'meta' => 'Valide jusqu’au ' . ($quote->valid_until ? now()->parse((string) $quote->valid_until)->format('d/m/Y') : '—'),
+                'meta' => 'Valide jusqu’au '.($quote->valid_until ? now()->parse((string) $quote->valid_until)->format('d/m/Y') : '—'),
             ])
             ->all();
     }
@@ -284,15 +286,15 @@ class ViewProjectDetails extends ViewRecord
 
         $entries[] = [
             'title' => 'Création',
-            'meta' => 'Enregistré le ' . ($project->created_at?->format('d/m/Y H:i') ?? '—'),
-            'content' => 'Le projet a été créé pour le client ' . ($project->client?->company_name ?: $project->client?->contact_name ?: 'non renseigné') . '.',
+            'meta' => 'Enregistré le '.($project->created_at?->format('d/m/Y H:i') ?? '—'),
+            'content' => 'Le projet a été créé pour le client '.($project->client?->company_name ?: $project->client?->contact_name ?: 'non renseigné').'.',
         ];
 
         if ($project->start_date) {
             $entries[] = [
                 'title' => 'Démarrage prévu',
                 'meta' => 'Calendrier opérationnel',
-                'content' => 'Date de début planifiée : ' . now()->parse((string) $project->start_date)->format('d/m/Y') . '.',
+                'content' => 'Date de début planifiée : '.now()->parse((string) $project->start_date)->format('d/m/Y').'.',
             ];
         }
 
@@ -300,7 +302,7 @@ class ViewProjectDetails extends ViewRecord
             $entries[] = [
                 'title' => 'Échéance',
                 'meta' => 'Planning de livraison',
-                'content' => 'Date cible de livraison : ' . now()->parse((string) $project->due_date)->format('d/m/Y') . '.',
+                'content' => 'Date cible de livraison : '.now()->parse((string) $project->due_date)->format('d/m/Y').'.',
             ];
         }
 
@@ -329,7 +331,7 @@ class ViewProjectDetails extends ViewRecord
                 };
 
                 if (filled(data_get($log->meta_json, 'notes'))) {
-                    $content .= ' ' . data_get($log->meta_json, 'notes');
+                    $content .= ' '.data_get($log->meta_json, 'notes');
                 }
 
                 return [
@@ -372,7 +374,7 @@ class ViewProjectDetails extends ViewRecord
         foreach ($structuredNotes as $note) {
             $entries[] = [
                 'title' => 'Note interne',
-                'meta' => $note->noted_at->format('d/m/Y') . ' — ' . ($note->author?->name ?? 'Inconnu'),
+                'meta' => $note->noted_at->format('d/m/Y').' — '.($note->author?->name ?? 'Inconnu'),
                 'content' => $note->body,
             ];
         }
@@ -388,7 +390,7 @@ class ViewProjectDetails extends ViewRecord
         $entries[] = [
             'title' => 'Statut actuel',
             'meta' => 'Mise à jour système',
-            'content' => 'Le projet est actuellement « ' . $this->getStatusLabel() . ' » avec une validation « ' . $this->getApprovalLabel() . ' ».',
+            'content' => 'Le projet est actuellement « '.$this->getStatusLabel().' » avec une validation « '.$this->getApprovalLabel().' ».',
         ];
 
         return $entries;
@@ -396,6 +398,6 @@ class ViewProjectDetails extends ViewRecord
 
     protected function formatMoney(float $amount): string
     {
-        return number_format($amount, 2, ',', ' ') . ' FCFA';
+        return number_format($amount, 2, ',', ' ').' FCFA';
     }
 }

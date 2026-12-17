@@ -28,8 +28,7 @@ class GenerateScheduledReportJob implements ShouldQueue
     public function __construct(
         public readonly int $scheduleId,
         public readonly int $companyId = 0,
-    ) {
-    }
+    ) {}
 
     public function handle(ReportExportService $exportService, AuditTrailService $auditTrail): void
     {
@@ -46,7 +45,7 @@ class GenerateScheduledReportJob implements ShouldQueue
         /** @var ReportSchedule|null $schedule */
         $schedule = ReportSchedule::find($this->scheduleId);
 
-        if (!$schedule || !in_array($schedule->status, ['active', 'processing'], true)) {
+        if (! $schedule || ! in_array($schedule->status, ['active', 'processing'], true)) {
             return;
         }
 

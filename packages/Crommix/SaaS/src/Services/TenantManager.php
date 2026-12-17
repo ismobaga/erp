@@ -64,13 +64,13 @@ class TenantManager
             }
 
             $subscription = TenantSubscription::create([
-                'company_id'           => $company->id,
-                'plan_id'              => $plan->id,
-                'status'               => $status,
-                'trial_ends_at'        => $trialEndsAt,
+                'company_id' => $company->id,
+                'plan_id' => $plan->id,
+                'status' => $status,
+                'trial_ends_at' => $trialEndsAt,
                 'current_period_start' => $periodStart ?? now(),
-                'current_period_end'   => $periodEnd,
-                'external_reference'   => $externalReference,
+                'current_period_end' => $periodEnd,
+                'external_reference' => $externalReference,
             ]);
 
             // Sync quotas from the plan limits.
@@ -191,7 +191,7 @@ class TenantManager
     {
         $quota = $this->quota($metric, $company);
 
-        return $quota === null || !$quota->isExceeded();
+        return $quota === null || ! $quota->isExceeded();
     }
 
     /**
@@ -275,14 +275,14 @@ class TenantManager
         array $metadata = [],
     ): TenantBillingEvent {
         return TenantBillingEvent::create([
-            'company_id'         => $company->id,
-            'plan_id'            => $plan?->id,
-            'event_type'         => $eventType,
-            'amount'             => $amount,
-            'currency'           => $plan?->currency ?? 'FCFA',
-            'status'             => $status,
+            'company_id' => $company->id,
+            'plan_id' => $plan?->id,
+            'event_type' => $eventType,
+            'amount' => $amount,
+            'currency' => $plan?->currency ?? 'FCFA',
+            'status' => $status,
             'external_reference' => $externalReference,
-            'metadata'           => $metadata ?: null,
+            'metadata' => $metadata ?: null,
         ]);
     }
 
@@ -296,7 +296,7 @@ class TenantManager
     {
         $featureMap = (array) config('saas.module_feature_map', []);
 
-        if (!array_key_exists($moduleKey, $featureMap)) {
+        if (! array_key_exists($moduleKey, $featureMap)) {
             // No feature restriction defined → allow by default.
             return true;
         }

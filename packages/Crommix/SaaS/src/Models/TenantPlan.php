@@ -8,19 +8,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Represents a SaaS subscription plan.
  *
- * @property int    $id
+ * @property int $id
  * @property string $name
  * @property string $slug
  * @property string|null $description
- * @property float  $price_monthly
- * @property float  $price_yearly
+ * @property float $price_monthly
+ * @property float $price_yearly
  * @property string $currency
- * @property bool   $is_active
- * @property bool   $is_public
- * @property int    $trial_days
+ * @property bool $is_active
+ * @property bool $is_public
+ * @property int $trial_days
  * @property array<string> $features
  * @property array<string, int|null> $limits
- * @property int    $sort_order
+ * @property int $sort_order
  */
 class TenantPlan extends Model
 {
@@ -45,13 +45,13 @@ class TenantPlan extends Model
     {
         return [
             'price_monthly' => 'decimal:2',
-            'price_yearly'  => 'decimal:2',
-            'is_active'     => 'boolean',
-            'is_public'     => 'boolean',
-            'trial_days'    => 'integer',
-            'features'      => 'array',
-            'limits'        => 'array',
-            'sort_order'    => 'integer',
+            'price_yearly' => 'decimal:2',
+            'is_active' => 'boolean',
+            'is_public' => 'boolean',
+            'trial_days' => 'integer',
+            'features' => 'array',
+            'limits' => 'array',
+            'sort_order' => 'integer',
         ];
     }
 

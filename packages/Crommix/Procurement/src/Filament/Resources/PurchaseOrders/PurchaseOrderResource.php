@@ -3,11 +3,11 @@
 namespace Crommix\Procurement\Filament\Resources\PurchaseOrders;
 
 use BackedEnum;
+use Crommix\Inventory\Models\Product;
+use Crommix\Inventory\Models\Warehouse;
 use Crommix\Procurement\Filament\Resources\PurchaseOrders\Pages\CreatePurchaseOrder;
 use Crommix\Procurement\Filament\Resources\PurchaseOrders\Pages\EditPurchaseOrder;
 use Crommix\Procurement\Filament\Resources\PurchaseOrders\Pages\ListPurchaseOrders;
-use Crommix\Inventory\Models\Product;
-use Crommix\Inventory\Models\Warehouse;
 use Crommix\Procurement\Models\PurchaseOrder;
 use Crommix\Procurement\Models\Supplier;
 use Crommix\Procurement\Services\ProcurementService;
@@ -62,7 +62,7 @@ class PurchaseOrderResource extends Resource
         return $schema->components([
             Select::make('supplier_id')
                 ->label('Supplier')
-                ->options(fn(): array => Supplier::active()->pluck('name', 'id')->all())
+                ->options(fn (): array => Supplier::active()->pluck('name', 'id')->all())
                 ->searchable()
                 ->preload()
                 ->required(),
@@ -72,10 +72,10 @@ class PurchaseOrderResource extends Resource
             Select::make('status')
                 ->label('Status')
                 ->options([
-                    'draft'     => 'Draft',
+                    'draft' => 'Draft',
                     'submitted' => 'Submitted',
-                    'approved'  => 'Approved',
-                    'received'  => 'Received',
+                    'approved' => 'Approved',
+                    'received' => 'Received',
                     'cancelled' => 'Cancelled',
                 ])
                 ->native(false)
@@ -138,7 +138,7 @@ class PurchaseOrderResource extends Resource
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     protected static function withComputedTotal(array $data): array
@@ -159,21 +159,21 @@ class PurchaseOrderResource extends Resource
                 TextColumn::make('total_amount')->label('Total')->money('USD')->sortable(),
                 TextColumn::make('status')->label('Status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'approved'  => 'success',
+                    ->color(fn (string $state): string => match ($state) {
+                        'approved' => 'success',
                         'submitted' => 'warning',
-                        'received'  => 'info',
+                        'received' => 'info',
                         'cancelled' => 'danger',
-                        default     => 'gray',
+                        default => 'gray',
                     }),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'draft'     => 'Draft',
+                        'draft' => 'Draft',
                         'submitted' => 'Submitted',
-                        'approved'  => 'Approved',
-                        'received'  => 'Received',
+                        'approved' => 'Approved',
+                        'received' => 'Received',
                         'cancelled' => 'Cancelled',
                     ]),
             ])
@@ -232,9 +232,9 @@ class PurchaseOrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListPurchaseOrders::route('/'),
+            'index' => ListPurchaseOrders::route('/'),
             'create' => CreatePurchaseOrder::route('/create'),
-            'edit'   => EditPurchaseOrder::route('/{record}/edit'),
+            'edit' => EditPurchaseOrder::route('/{record}/edit'),
         ];
     }
 }

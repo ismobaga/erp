@@ -104,9 +104,9 @@ class WarehouseResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListWarehouses::route('/'),
+            'index' => ListWarehouses::route('/'),
             'create' => CreateWarehouse::route('/create'),
-            'edit'   => EditWarehouse::route('/{record}/edit'),
+            'edit' => EditWarehouse::route('/{record}/edit'),
         ];
     }
 }

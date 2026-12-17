@@ -9,11 +9,11 @@ use App\Models\Invoice;
 use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Models\Payment;
-use App\Services\AuditTrailService;
 use App\ValueObjects\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class LedgerPostingService
 {
@@ -22,8 +22,7 @@ class LedgerPostingService
 
     public function __construct(
         private readonly SequenceService $sequences,
-    ) {
-    }
+    ) {}
 
     /**
      * Default account codes used by automated posting rules.
@@ -67,7 +66,7 @@ class LedgerPostingService
         $revenue = $this->account('sales_revenue', $companyId);
         $tax = $this->account('tax_payable', $companyId);
 
-        if (!$ar || !$revenue) {
+        if (! $ar || ! $revenue) {
             return null;
         }
 
@@ -81,13 +80,13 @@ class LedgerPostingService
                 'account_id' => $ar->id,
                 'debit' => $total,
                 'credit' => 0,
-                'description' => 'Receivable: ' . $invoice->invoice_number
+                'description' => 'Receivable: '.$invoice->invoice_number,
             ],
             [
                 'account_id' => $revenue->id,
                 'debit' => 0,
                 'credit' => $revenueAmount,
-                'description' => 'Revenue: ' . $invoice->invoice_number
+                'description' => 'Revenue: '.$invoice->invoice_number,
             ],
         ];
 
@@ -96,13 +95,13 @@ class LedgerPostingService
                 'account_id' => $tax->id,
                 'debit' => 0,
                 'credit' => $taxAmount,
-                'description' => 'Tax: ' . $invoice->invoice_number
+                'description' => 'Tax: '.$invoice->invoice_number,
             ];
         }
 
         return $this->createAndPost(
             date: $this->normalizeDateToString($invoice->issue_date),
-            description: 'Invoice ' . $invoice->invoice_number,
+            description: 'Invoice '.$invoice->invoice_number,
             sourceType: 'invoice',
             sourceId: $invoice->id,
             lines: $lines,
@@ -134,15 +133,15 @@ class LedgerPostingService
         $cash = $this->account('cash', $companyId);
         $ar = $this->account('accounts_receivable', $companyId);
 
-        if (!$cash || !$ar) {
+        if (! $cash || ! $ar) {
             return null;
         }
 
-        $reference = $payment->reference ?: ('PAY-' . $payment->id);
+        $reference = $payment->reference ?: ('PAY-'.$payment->id);
 
         return $this->createAndPost(
             date: $this->normalizeDateToString($payment->payment_date),
-            description: 'Payment ' . $reference,
+            description: 'Payment '.$reference,
             sourceType: 'payment',
             sourceId: $payment->id,
             lines: [
@@ -150,13 +149,13 @@ class LedgerPostingService
                     'account_id' => $cash->id,
                     'debit' => $amount,
                     'credit' => 0,
-                    'description' => 'Cash: ' . $reference
+                    'description' => 'Cash: '.$reference,
                 ],
                 [
                     'account_id' => $ar->id,
                     'debit' => 0,
                     'credit' => $amount,
-                    'description' => 'Receivable: ' . $reference
+                    'description' => 'Receivable: '.$reference,
                 ],
             ],
             userId: $userId,
@@ -187,15 +186,15 @@ class LedgerPostingService
         $expenseAccount = $this->account($this->expenseAccountKey((string) $expense->category), $companyId);
         $ap = $this->account('accounts_payable', $companyId);
 
-        if (!$expenseAccount || !$ap) {
+        if (! $expenseAccount || ! $ap) {
             return null;
         }
 
-        $reference = $expense->reference ?: ('EXP-' . $expense->id);
+        $reference = $expense->reference ?: ('EXP-'.$expense->id);
 
         return $this->createAndPost(
             date: $this->normalizeDateToString($expense->expense_date),
-            description: 'Expense ' . $reference . ': ' . $expense->title,
+            description: 'Expense '.$reference.': '.$expense->title,
             sourceType: 'expense',
             sourceId: $expense->id,
             lines: [
@@ -203,13 +202,13 @@ class LedgerPostingService
                     'account_id' => $expenseAccount->id,
                     'debit' => $amount,
                     'credit' => 0,
-                    'description' => $expense->title
+                    'description' => $expense->title,
                 ],
                 [
                     'account_id' => $ap->id,
                     'debit' => 0,
                     'credit' => $amount,
-                    'description' => 'Payable: ' . $reference
+                    'description' => 'Payable: '.$reference,
                 ],
             ],
             userId: $userId,
@@ -242,7 +241,7 @@ class LedgerPostingService
         $ar = $this->account('accounts_receivable', $companyId);
         $tax = $this->account('tax_payable', $companyId);
 
-        if (!$revenue || !$ar) {
+        if (! $revenue || ! $ar) {
             return null;
         }
 
@@ -267,13 +266,13 @@ class LedgerPostingService
                 'account_id' => $revenue->id,
                 'debit' => $revenueAmount,
                 'credit' => 0,
-                'description' => 'Revenue reversal: ' . $creditNote->credit_number
+                'description' => 'Revenue reversal: '.$creditNote->credit_number,
             ],
             [
                 'account_id' => $ar->id,
                 'debit' => 0,
                 'credit' => $amount,
-                'description' => 'Receivable credit: ' . $creditNote->credit_number
+                'description' => 'Receivable credit: '.$creditNote->credit_number,
             ],
         ];
 
@@ -282,13 +281,13 @@ class LedgerPostingService
                 'account_id' => $tax->id,
                 'debit' => $taxAmount,
                 'credit' => 0,
-                'description' => 'Tax reversal: ' . $creditNote->credit_number
+                'description' => 'Tax reversal: '.$creditNote->credit_number,
             ];
         }
 
         return $this->createAndPost(
             date: $this->normalizeDateToString($creditNote->issue_date),
-            description: 'Credit note ' . $creditNote->credit_number,
+            description: 'Credit note '.$creditNote->credit_number,
             sourceType: 'credit_note',
             sourceId: $creditNote->id,
             lines: $lines,
@@ -332,7 +331,7 @@ class LedgerPostingService
         $revenue = $this->account('sales_revenue', $companyId);
         $tax = $this->account('tax_payable', $companyId);
 
-        if (!$cash || !$revenue) {
+        if (! $cash || ! $revenue) {
             return null;
         }
 
@@ -346,13 +345,13 @@ class LedgerPostingService
                 'account_id' => $cash->id,
                 'debit' => $total,
                 'credit' => 0,
-                'description' => 'Cash sale: ' . $reference,
+                'description' => 'Cash sale: '.$reference,
             ],
             [
                 'account_id' => $revenue->id,
                 'debit' => 0,
                 'credit' => $revenueAmount,
-                'description' => 'Revenue: ' . $reference,
+                'description' => 'Revenue: '.$reference,
             ],
         ];
 
@@ -361,13 +360,13 @@ class LedgerPostingService
                 'account_id' => $tax->id,
                 'debit' => 0,
                 'credit' => $taxAmount,
-                'description' => 'Tax: ' . $reference,
+                'description' => 'Tax: '.$reference,
             ];
         }
 
         return $this->createAndPost(
             date: $this->normalizeDateToString($date),
-            description: 'Cash sale ' . $reference,
+            description: 'Cash sale '.$reference,
             sourceType: $sourceType,
             sourceId: $sourceId,
             lines: $lines,
@@ -415,11 +414,11 @@ class LedgerPostingService
         $ap = $this->account('accounts_payable', $companyId);
         $tax = $this->account('tax_payable', $companyId);
 
-        if (!$expense || !$ap) {
+        if (! $expense || ! $ap) {
             return null;
         }
 
-        if ($deductions > 0 && !$tax) {
+        if ($deductions > 0 && ! $tax) {
             // Without a liability account for withholdings, the entry cannot balance.
             return null;
         }
@@ -429,13 +428,13 @@ class LedgerPostingService
                 'account_id' => $expense->id,
                 'debit' => $gross,
                 'credit' => 0,
-                'description' => 'Payroll expense: ' . $reference,
+                'description' => 'Payroll expense: '.$reference,
             ],
             [
                 'account_id' => $ap->id,
                 'debit' => 0,
                 'credit' => $net,
-                'description' => 'Net wages payable: ' . $reference,
+                'description' => 'Net wages payable: '.$reference,
             ],
         ];
 
@@ -444,13 +443,13 @@ class LedgerPostingService
                 'account_id' => $tax->id,
                 'debit' => 0,
                 'credit' => $deductions,
-                'description' => 'Withholdings payable: ' . $reference,
+                'description' => 'Withholdings payable: '.$reference,
             ];
         }
 
         return $this->createAndPost(
             date: $this->normalizeDateToString($date),
-            description: 'Payroll run ' . $reference,
+            description: 'Payroll run '.$reference,
             sourceType: 'payroll_run',
             sourceId: $sourceId,
             lines: $lines,
@@ -480,13 +479,13 @@ class LedgerPostingService
                 ->first();
 
             if ($freshEntry === null) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'entry' => __('erp.common.not_found'),
                 ]);
             }
 
             if ($freshEntry->status !== 'posted') {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'status' => __('erp.ledger.reverse_only_posted'),
                 ]);
             }
@@ -497,19 +496,19 @@ class LedgerPostingService
                 ->first();
 
             if ($existingReversal !== null) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'reversal' => __('erp.ledger.already_reversed'),
                 ]);
             }
 
             // Load lines inside the transaction for data consistency.
             $freshEntry->loadMissing('lines');
-            $description = __('erp.ledger.reversal_of') . ': ' . $freshEntry->entry_number;
+            $description = __('erp.ledger.reversal_of').': '.$freshEntry->entry_number;
 
             $companyId = $this->resolveCompanyId($freshEntry->company_id ?? null);
 
             if ($reason) {
-                $description .= ' — ' . $reason;
+                $description .= ' — '.$reason;
             }
 
             $reversal = JournalEntry::create([
@@ -618,13 +617,13 @@ class LedgerPostingService
             return null;
         }
 
-        $cacheKey = $companyId . ':' . $key;
+        $cacheKey = $companyId.':'.$key;
 
         if (array_key_exists($cacheKey, $this->accountCache)) {
             return $this->accountCache[$cacheKey];
         }
 
-        $code = (string) config('erp.ledger.accounts.' . $key, self::DEFAULTS[$key] ?? '');
+        $code = (string) config('erp.ledger.accounts.'.$key, self::DEFAULTS[$key] ?? '');
 
         if (blank($code)) {
             return $this->accountCache[$cacheKey] = null;
@@ -649,16 +648,16 @@ class LedgerPostingService
     private function generateEntryNumber(string $date, ?int $companyId = null): string
     {
         $year = substr($date, 0, 4);
-        $prefix = 'JE-' . $year . '-';
+        $prefix = 'JE-'.$year.'-';
 
         // Resolve company_id from currentCompany binding if not provided
-        if (!$companyId && app()->bound('currentCompany')) {
+        if (! $companyId && app()->bound('currentCompany')) {
             $companyId = app('currentCompany')->id;
         }
 
         $seq = $this->sequences->next('journal_entry', $year, $companyId);
 
-        return $prefix . str_pad((string) $seq, 5, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $seq, 5, '0', STR_PAD_LEFT);
     }
 
     private function resolvePeriodId(mixed $date): ?int

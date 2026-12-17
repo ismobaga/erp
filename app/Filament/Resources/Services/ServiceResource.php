@@ -14,8 +14,8 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -61,7 +61,7 @@ class ServiceResource extends Resource
                                 TextInput::make('code')
                                     ->label('Code service')
                                     ->placeholder('SVC-0001')
-                                    ->default(fn(): string => static::generateServiceCode())
+                                    ->default(fn (): string => static::generateServiceCode())
                                     ->helperText('Code généré automatiquement, modifiable si nécessaire.')
                                     ->required()
                                     ->maxLength(255),
@@ -96,7 +96,7 @@ class ServiceResource extends Resource
                                     ->default(true),
                                 Placeholder::make('price_preview')
                                     ->label('Aperçu du prix')
-                                    ->content(fn(Get $get): string => 'FCFA ' . number_format((float) ($get('default_price') ?? 0), 2, '.', ' ')),
+                                    ->content(fn (Get $get): string => 'FCFA '.number_format((float) ($get('default_price') ?? 0), 2, '.', ' ')),
                                 Placeholder::make('audit_notice')
                                     ->label('Note de contrôle')
                                     ->content('Toutes les prestations peuvent être soumises à vérification interne.'),
@@ -119,7 +119,7 @@ class ServiceResource extends Resource
                     ->searchable(),
                 TextColumn::make('default_price')
                     ->label('Prix de base')
-                    ->formatStateUsing(fn($state): string => 'FCFA ' . number_format((float) $state, 2, '.', ' '))
+                    ->formatStateUsing(fn ($state): string => 'FCFA '.number_format((float) $state, 2, '.', ' '))
                     ->sortable(),
                 IconColumn::make('is_active')
                     ->label('Actif')
@@ -160,29 +160,29 @@ class ServiceResource extends Resource
         $prefix = 'SVC';
 
         $max = Service::query()
-            ->where('code', 'like', $prefix . '-%')
+            ->where('code', 'like', $prefix.'-%')
             ->pluck('code')
             ->reduce(function (int $carry, ?string $code) use ($prefix): int {
-                if (!filled($code)) {
+                if (! filled($code)) {
                     return $carry;
                 }
 
                 $normalized = Str::upper((string) $code);
-                $expectedPrefix = $prefix . '-';
+                $expectedPrefix = $prefix.'-';
 
-                if (!str_starts_with($normalized, $expectedPrefix)) {
+                if (! str_starts_with($normalized, $expectedPrefix)) {
                     return $carry;
                 }
 
                 $suffix = substr($normalized, strlen($expectedPrefix));
 
-                if (!ctype_digit($suffix)) {
+                if (! ctype_digit($suffix)) {
                     return $carry;
                 }
 
                 return max($carry, (int) $suffix);
             }, 0);
 
-        return $prefix . '-' . str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+        return $prefix.'-'.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
     }
 }

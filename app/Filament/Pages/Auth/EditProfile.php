@@ -2,12 +2,13 @@
 
 namespace App\Filament\Pages\Auth;
 
+use App\Models\User;
+use App\Support\PhoneFormatter;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use App\Support\PhoneFormatter;
 
 class EditProfile extends BaseEditProfile
 {
@@ -18,27 +19,34 @@ class EditProfile extends BaseEditProfile
     // ── Personal info ─────────────────────────────────────────────────────────
 
     public string $profileName = '';
+
     public string $profileEmail = '';
+
     public string $profilePhone = '';
+
     public string $profileDepartment = '';
 
     // ── Preferences ───────────────────────────────────────────────────────────
 
     public string $prefLanguage = 'fr';
+
     public string $prefTheme = 'light';
+
     public bool $prefNotifications = true;
 
     // ── Password change ───────────────────────────────────────────────────────
 
     public string $currentPassword = '';
+
     public string $newPassword = '';
+
     public string $newPasswordConfirm = '';
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     public function mount(): void
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $this->profileName = $user->name ?? '';
@@ -63,7 +71,7 @@ class EditProfile extends BaseEditProfile
             'profileDepartment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
         $user->update([
             'name' => $data['profileName'],
@@ -82,7 +90,7 @@ class EditProfile extends BaseEditProfile
 
     public function savePreferences(): void
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
         $user->update([
             'preferences' => [
@@ -108,11 +116,12 @@ class EditProfile extends BaseEditProfile
             'newPasswordConfirm' => ['required', 'string'],
         ]);
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
-        if (!Hash::check($this->currentPassword, $user->password)) {
+        if (! Hash::check($this->currentPassword, $user->password)) {
             $this->addError('currentPassword', 'Le mot de passe actuel est incorrect.');
+
             return;
         }
 
@@ -146,41 +155,43 @@ class EditProfile extends BaseEditProfile
                 $device = $isTablet ? 'tablet' : ($isMobile ? 'mobile' : 'desktop');
 
                 $browser = 'Navigateur';
-                if (str_contains($ua, 'Edge'))
+                if (str_contains($ua, 'Edge')) {
                     $browser = 'Edge';
-                elseif (str_contains($ua, 'Chrome'))
+                } elseif (str_contains($ua, 'Chrome')) {
                     $browser = 'Chrome';
-                elseif (str_contains($ua, 'Firefox'))
+                } elseif (str_contains($ua, 'Firefox')) {
                     $browser = 'Firefox';
-                elseif (str_contains($ua, 'Safari'))
+                } elseif (str_contains($ua, 'Safari')) {
                     $browser = 'Safari';
+                }
 
                 $os = 'OS inconnu';
-                if (str_contains($ua, 'Android'))
+                if (str_contains($ua, 'Android')) {
                     $os = 'Android';
-                elseif (str_contains($ua, 'iOS') || str_contains($ua, 'iPhone') || str_contains($ua, 'iPad'))
+                } elseif (str_contains($ua, 'iOS') || str_contains($ua, 'iPhone') || str_contains($ua, 'iPad')) {
                     $os = 'iOS';
-                elseif (str_contains($ua, 'Windows'))
+                } elseif (str_contains($ua, 'Windows')) {
                     $os = 'Windows';
-                elseif (str_contains($ua, 'Mac'))
+                } elseif (str_contains($ua, 'Mac')) {
                     $os = 'macOS';
-                elseif (str_contains($ua, 'Linux'))
+                } elseif (str_contains($ua, 'Linux')) {
                     $os = 'Linux';
+                }
 
                 $lastActivity = $row->last_activity;
                 $diff = now()->timestamp - $lastActivity;
                 $timeAgo = match (true) {
                     $diff < 60 => 'À l\'instant',
-                    $diff < 3600 => 'Il y a ' . floor($diff / 60) . ' min',
-                    $diff < 86400 => 'Il y a ' . floor($diff / 3600) . 'h',
-                    default => 'Il y a ' . floor($diff / 86400) . ' j',
+                    $diff < 3600 => 'Il y a '.floor($diff / 60).' min',
+                    $diff < 86400 => 'Il y a '.floor($diff / 3600).'h',
+                    default => 'Il y a '.floor($diff / 86400).' j',
                 };
 
                 return [
                     'id' => $row->id,
                     'device' => $device,
-                    'name' => ucfirst($device) . ' · ' . $browser,
-                    'details' => $browser . ' · ' . $os . ' · IP: ' . ($row->ip_address ?? '—'),
+                    'name' => ucfirst($device).' · '.$browser,
+                    'details' => $browser.' · '.$os.' · IP: '.($row->ip_address ?? '—'),
                     'time' => $timeAgo,
                     'current' => $row->id === $currentId,
                 ];
